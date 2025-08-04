@@ -1,8 +1,7 @@
 /*
-f==>createDog.tsx,getImg.tsx 
-api==>createDog.ts,getImg.ts
-.github/workflow/deploy.yml
-
+f==>createDog.tsx(join+sendBreedId, send dogName via api )
+api==>createDog.ts(save to prisma  db , send dogName to websocketserver )
+websocket.ts
 
 
 */

@@ -1,70 +1,69 @@
 'use client'
-
 import { useState } from "react"
+import axios from "axios"
 
 export default function Stream() {
 const[breedId,setBreedId]=useState<string>('')
 const[dogName,setDogName]=useState<string>('')
-const[ws,setWs]=useState<WebSocket|null>(null)
 const[isConnected,setIsConnected]=useState<boolean>(false)
+const[ws,setWs]=useState<WebSocket|null>(null)
 const[wsResponse,setWsResponse]=useState<string>('')
+const[status,setStatus]=useState<string>('')
 
-const join=()=>{
-const socket=new WebSocket('ws://localhost:8080/')
+//join ws 
+const joinWebSocket=()=> {
+const  socket= new WebSocket('ws://localhost:8080/')
 socket.onopen=()=>{
 setWs(socket)
 setIsConnected(true)
-socket.send(JSON.stringify({action:'join',breedId}))
+socket.send(JSON.stringify({action:"join",breedId}))
 }
 socket.onmessage=(event)=>{
-const msg=JSON.parse(event.data)
-setWsResponse(msg.capital)
+const parsedRes=JSON.parse(event.data)
+setWsResponse(parsedRes.capital)
 }
-socket.onclose=()=>{
-setWs(null)
+socket.close=()=>{
 setIsConnected(false)
-}
-}
-
-
-const sendMsg=()=>{
-if(ws?.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({breedId,dogName}))
-}
-}
-
-const disconnect=()=>{
 setWs(null)
-setIsConnected(false)
-setBreedId('')
 }
 
-return(<div>
+
+}
+//send data to backend 
+const  sendData=async()=>{
+try{
+if(!ws)return 
+const response=await axios.post('/api/createDog',{breedId,dogName},{headers:{'Content-Length':"application/json"},withCredentials:true})
+if(response.status===201){
+setDogName('')
+}
+}catch{
+setStatus('try catch error ')
+}
+}
+//4August2025-frnt-backend-webscoketServerRooms-frnt
+
+return (<div>
 
 <input
 type="text"
-placeholder="enter breedId "
+placeholder="enter breed id... "
 value={breedId}
 onChange={(e)=>setBreedId(e.target.value)}
-className="bg-yellow-600"
 />
-<button   onClick={join}>join socket </button>
-<p className="bg-green-800 hover:bg-amber-50">{isConnected?'connected':"disconnected "}</p>
+<button className="bg-green-700" onClick={joinWebSocket}>join </button>
+<p className="bg-yellow-700">{isConnected?'connnected':"disconnected "}</p>
 
 <input
 type="text"
-placeholder="enter dogname "
+placeholder="enter dogName"
 value={dogName}
 onChange={(e)=>setDogName(e.target.value)}
-className="bg-teal-300"
 />
-<button   onClick={sendMsg}>send  dogName </button>
+<button className="bg-green-700" onClick={sendData}>send backend  </button>
+<p className="bg-orange-500">response:{wsResponse}</p>
 
-
-<p>wsResponse:{wsResponse}</p>
-
-<button  className="bg-red-900"  onClick={disconnect}>disconnect ws  </button>
-
+<p>status:{status}</p>
 
 </div>)
 }
