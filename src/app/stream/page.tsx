@@ -1,63 +1,70 @@
-'use client';
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+'use client'
+
+import { useState } from "react"
 
 export default function Stream() {
-  const [input, setInput] = useState('');
-  const [response, setResponse] = useState('');
-  const ws = useRef<WebSocket | null>(null);
+const[breedId,setBreedId]=useState<string>('')
+const[dogName,setDogName]=useState<string>('')
+const[ws,setWs]=useState<WebSocket|null>(null)
+const[isConnected,setIsConnected]=useState<boolean>(false)
+const[wsResponse,setWsResponse]=useState<string>('')
 
-  useEffect(() => {
-    ws.current = new WebSocket('ws://localhost:8080');
-
-    ws.current.onopen = () => {
-      console.log('WebSocket connected');
-    };
-
-    ws.current.onmessage = (event) => {
-      setResponse(event.data);
-    };
-
-    ws.current.onclose = () => {
-      console.log('WebSocket disconnected');
-    };
-
-    return () => {
-      ws.current?.close();
-    };
-  }, []);
-
-  const sendMessage = () => {
-    if (ws.current?.readyState === WebSocket.OPEN) {
-      ws.current.send(input);
-    }
-  };
-
-  return (
-    <div className="p-4">
-      <h1 className="text-xl mb-2">Send Message to WebSocket</h1>
-      <input
-        type="text"
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        className="border p-2 mr-2"
-      />
-      <button onClick={sendMessage} className="bg-blue-500 text-white px-4 py-2">
-        Send
-      </button>
-
-<Link href={'/create'}>
-<button className='bg-red-800 hover:bg-amber-50'> go to create dog </button>
-</Link>
+const join=()=>{
+const socket=new WebSocket('ws://localhost:8080/')
+socket.onopen=()=>{
+setWs(socket)
+setIsConnected(true)
+socket.send(JSON.stringify({action:'join',breedId}))
+}
+socket.onmessage=(event)=>{
+const msg=JSON.parse(event.data)
+setWsResponse(msg.capital)
+}
+socket.onclose=()=>{
+setWs(null)
+setIsConnected(false)
+}
+}
 
 
+const sendMsg=()=>{
+if(ws?.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({breedId,dogName}))
+}
+}
+
+const disconnect=()=>{
+setWs(null)
+setIsConnected(false)
+setBreedId('')
+}
+
+return(<div>
+
+<input
+type="text"
+placeholder="enter breedId "
+value={breedId}
+onChange={(e)=>setBreedId(e.target.value)}
+className="bg-yellow-600"
+/>
+<button   onClick={join}>join socket </button>
+<p className="bg-green-800 hover:bg-amber-50">{isConnected?'connected':"disconnected "}</p>
+
+<input
+type="text"
+placeholder="enter dogname "
+value={dogName}
+onChange={(e)=>setDogName(e.target.value)}
+className="bg-teal-300"
+/>
+<button   onClick={sendMsg}>send  dogName </button>
 
 
-      {response && (
-        <p className="mt-4 text-green-600">
-          Server responded: <strong>{response}</strong>
-        </p>
-      )}
-    </div>
-  );
+<p>wsResponse:{wsResponse}</p>
+
+<button  className="bg-red-900"  onClick={disconnect}>disconnect ws  </button>
+
+
+</div>)
 }
