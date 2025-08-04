@@ -1,6 +1,6 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 export default function Stream() {
   const [input, setInput] = useState('');
@@ -45,6 +45,13 @@ export default function Stream() {
       <button onClick={sendMessage} className="bg-blue-500 text-white px-4 py-2">
         Send
       </button>
+
+<Link href={'/create'}>
+<button className='bg-red-800 hover:bg-amber-50'> go to create dog </button>
+</Link>
+
+
+
 
       {response && (
         <p className="mt-4 text-green-600">
