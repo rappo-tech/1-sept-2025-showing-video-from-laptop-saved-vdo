@@ -1,32 +1,30 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../lib/authOptions";
 import { NextRequest, NextResponse } from "next/server";
+
 export async function POST(req:NextRequest) {
 try{
-console.log('1.backend came ')
-const  session=await getServerSession(authOptions)
-if(!session){
-return NextResponse.json('un auth ',{status:403})
+const  body=await req.json()
+if(!body){
+return NextResponse.json('cant find body ',{status:404})
 }
-const body=await req.json()
-const {breedId,dogName}=body
-console.log(`2.breedId :${breedId},dogName:${dogName}`)
-///save to prisma 
+const {senderId,reciverId,msg}=body
 const res=await fetch("http://localhost:8080/broadcast",{
 method:'POST', 
-headers:{'Content-type':"application/json"}, 
-body:JSON.stringify({breedId,dogName})
+headers:{'Content-type':"application/json"},
+body:JSON.stringify({senderId,reciverId,msg})
 })
 if(!res.ok){
-console.log('3.websocket has some issue ')
-return NextResponse.json('websoket has some issue ',{status:404})
+return NextResponse.json('websocket has some issue with it ',{status:404})
 }
-console.log('4.suceessfullt created ')
-return NextResponse.json('suessfully created ',{status:201})
+return NextResponse.json('created msg sucesssfully ',{status:201})
 }catch{
-return NextResponse.json('try catch error ',{status:500})
+return NextResponse.json('try catch err ',{status:500})
 }
 }
+
+
+
+
+
 
 
 

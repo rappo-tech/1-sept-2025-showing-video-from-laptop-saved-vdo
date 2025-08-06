@@ -1,39 +1,47 @@
 import http from 'http'
 import { WebSocketServer,WebSocket } from 'ws'
-const server=http.createServer((req,res)=>{
-let body=""
-if(req.method==="POST" && req.url==='/broadcast'){
+const server= http.createServer((req,res)=>{
+let body=''
+if(req.method==='POST'&& req.url==='/broadcast'){
 req.on('data',(chunk)=>body+=chunk)
-req.on('end', async()=>{
-const parsedBody=JSON.parse(body) 
-const{breedId,dogName}=parsedBody
-allBreads?.[breedId].forEach((client)=>{
-client.send(JSON.stringify({capital:dogName.toUpperCase()}))
-})
-})
-res.writeHead(200,{'Content-type':"application/json"})
-res.end(JSON.stringify({sucess:true}))    
+req.on('end',()=>{
+const parsedBody=JSON.parse(body)
+const {reciverId,msg}=parsedBody
+console.log(`1.reciver id:${reciverId},msg :${msg}`)
+const targetSocket= allOnlineUsers[reciverId]
+if(targetSocket.readyState===WebSocket.OPEN){
+targetSocket.send(JSON.stringify({ans:msg.toUpperCase()}))
+console.log(`2.send siceesfully `)
 }
 })
+res.writeHead(200);
+          res.end('Message sent via WebSocket');
+}
 
-const allBreads: Record<string, Set<WebSocket>> = {};
-const wss=new WebSocketServer({server})
+
+
+})
+const allOnlineUsers :Record<string,WebSocket>={}
+const  wss= new WebSocketServer({server})
 wss.on('connection',(socket:WebSocket)=>{
 
-socket.on('message',(data:string)=>{
-const parseMsg=JSON.parse(data) as {action:string,breedId:string}
-const {action,breedId}=parseMsg
+    socket.on('message',(data:string)=>{
+    const parsedData=JSON.parse(data) 
+const{action,senderId}=parsedData as{action:string,senderId:string}
+console.log(`action:${action},senderId:${senderId}`)
 if(action==='join'){
-if(!allBreads[breedId]){
-allBreads[breedId]=new Set()
+allOnlineUsers[senderId]=socket
 }
-allBreads[breedId].add(socket)
-}
+    })
+    socket.on('close',()=>{
+    for (const id in allOnlineUsers ){
+    if(allOnlineUsers[id]===socket){
+    delete allOnlineUsers[id]
+    break 
+    }
+    }
+    })
+
+
 })
-socket.on('close',()=>{
-for(const breedId in allBreads ){
-allBreads[breedId].delete(socket)
-}
-})
-})
-server.listen(8080,()=>console.log("websocket server runing port:8080"))
+server.listen(8080,()=>console.log('websocketserver started at port 8080'))
