@@ -6,16 +6,16 @@ if(req.method==='POST'&& req.url==='/broadcast'){
 req.on('data',(chunk)=>body+=chunk)
 req.on('end',()=>{
 const parsedBody=JSON.parse(body)
-const {reciverId,msg}=parsedBody
-console.log(`1.reciver id:${reciverId},msg :${msg}`)
-const targetSocket= allOnlineUsers[reciverId]
+const {reciverName,msg}=parsedBody
+console.log(`1.reciver id:${reciverName},msg :${msg}`)
+const targetSocket= allOnlineUsers[reciverName]
 if(targetSocket.readyState===WebSocket.OPEN){
 targetSocket.send(JSON.stringify({ans:msg.toUpperCase()}))
-console.log(`2.send siceesfully `)
+console.log(`2.send sucessfully `)
 }
 })
 res.writeHead(200);
-          res.end('Message sent via WebSocket');
+res.end('Message sent via WebSocket');
 }
 
 
@@ -27,10 +27,18 @@ wss.on('connection',(socket:WebSocket)=>{
 
     socket.on('message',(data:string)=>{
     const parsedData=JSON.parse(data) 
-const{action,senderId}=parsedData as{action:string,senderId:string}
-console.log(`action:${action},senderId:${senderId}`)
+const{action,senderName,reciverName}=parsedData as{action:string,senderName:string,reciverName:string}
+console.log(`action:${action},senderName:${senderName},reciverName:${reciverName}`)
 if(action==='join'){
-allOnlineUsers[senderId]=socket
+allOnlineUsers[senderName]=socket
+}
+if(action==='type'){
+const typerUser=allOnlineUsers[reciverName]
+if(typerUser.readyState===WebSocket.OPEN){
+typerUser.send(JSON.stringify({typing:'typing..... '}))
+console.log('still typing ... ')
+}
+
 }
     })
     socket.on('close',()=>{

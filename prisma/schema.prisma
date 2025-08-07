@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,10 +6,29 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllDogs{
-id String @id @default(uuid())
-createdAt DateTime @default(now())
-dogName String
-imgUrl String?
-publicId String?
+
+model AllUsers {
+  id          String         @id @default(uuid())
+  createdAt   DateTime       @default(now())
+  userName    String
+  userInbox   UserInbox[]    // One-to-many inbox messages
+  userSentbox UserSentbox[]  // One-to-many sent messages
+}
+
+model UserInbox {
+  id         String     @id @default(uuid())
+  createdAt  DateTime   @default(now())
+  userId     String
+  user       AllUsers   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderName String
+  msg        String
+}
+
+model UserSentbox {
+  id          String     @id @default(uuid())
+  createdAt   DateTime   @default(now())
+  userId      String
+  user        AllUsers   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reciverName String
+  msg         String
 }
