@@ -1,18 +1,6 @@
-/* whatsapp-
-backend==>1.loginUser.ts,2.getAllUsers.ts,3.sendMsg.ts
-frontend==>4.loginUser.tsx,5.sendMsg.tsx(getAllUsers.ts)
-
-(edge browser)user1=loginUser.tsx==>loginUser.ts==>join websocketserver
-(action:join,senderName:user1)websocket.ts==>getAllUsers.ts get [user2]==>
-select user2 as reciverName,startTyping()==>
-websocketserver(action:type,reciverName:user2)==>sendMsg.ts
-
-
-(brave browser)user2=loginUser.tsx==>loginUser.ts==>join websocketserver
-(action:join,senderName:user2)websocket.ts==>getAllUsers.ts get [user1]==>
-select user1 as reciverName,startTyping()==>
-websocketserver(action:type,reciverName:user2)==>sendMsg.ts
-
-
-
+/*f-wss[rooms]-f 
+frontend==>
+join.tsx(loginUser,join)
+send.tsx(send)
+websocket.ts
 */

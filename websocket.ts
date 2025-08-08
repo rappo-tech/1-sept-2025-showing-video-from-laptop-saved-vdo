@@ -1,55 +1,38 @@
-import http from 'http'
-import { WebSocketServer,WebSocket } from 'ws'
-const server= http.createServer((req,res)=>{
-let body=''
-if(req.method==='POST'&& req.url==='/broadcast'){
-req.on('data',(chunk)=>body+=chunk)
-req.on('end',()=>{
-const parsedBody=JSON.parse(body)
-const {reciverName,msg}=parsedBody
-console.log(`1.reciver id:${reciverName},msg :${msg}`)
-const targetSocket= allOnlineUsers[reciverName]
-if(targetSocket.readyState===WebSocket.OPEN){
-targetSocket.send(JSON.stringify({ans:msg.toUpperCase()}))
-console.log(`2.send sucessfully `)
-}
-})
-res.writeHead(200);
-res.end('Message sent via WebSocket');
-}
+import { WebSocketServer,WebSocket } from "ws"
+import http  from 'http'
+const server= http.createServer()
+const wss=new WebSocketServer({server})
+const all :Record<string,Set<WebSocket> >={}
 
-
-
-})
-const allOnlineUsers :Record<string,WebSocket>={}
-const  wss= new WebSocketServer({server})
 wss.on('connection',(socket:WebSocket)=>{
 
-    socket.on('message',(data:string)=>{
-    const parsedData=JSON.parse(data) 
-const{action,senderName,reciverName}=parsedData as{action:string,senderName:string,reciverName:string}
-console.log(`action:${action},senderName:${senderName},reciverName:${reciverName}`)
+//msg input ,  msg.touppercase()output    
+socket.on('message',(data:string)=>{
+const parsedData=JSON.parse(data)
+const {action,id,msg}=parsedData as {action:string,id:string,msg?:string}
 if(action==='join'){
-allOnlineUsers[senderName]=socket
+if(!all[id]){
+all[id]=new Set()
 }
-if(action==='type'){
-const typerUser=allOnlineUsers[reciverName]
-if(typerUser.readyState===WebSocket.OPEN){
-typerUser.send(JSON.stringify({typing:'typing..... '}))
-console.log('still typing ... ')
+all[id].add(socket)
 }
-
+if(action==='msg'){
+all[id].forEach((clients)=>{
+if(clients.readyState===WebSocket.OPEN){
+clients.send(JSON.stringify({capital:msg?.toUpperCase()}))
 }
-    })
-    socket.on('close',()=>{
-    for (const id in allOnlineUsers ){
-    if(allOnlineUsers[id]===socket){
-    delete allOnlineUsers[id]
-    break 
-    }
-    }
-    })
+})
+}
 
 
 })
-server.listen(8080,()=>console.log('websocketserver started at port 8080'))
+socket.on('close',()=>{
+for(const id in all ){
+all[id].delete(socket)
+console.log('websocket closed ')
+}
+})
+
+
+})
+server.listen(8080,()=>console.log('websocket server started at port:8080'))
