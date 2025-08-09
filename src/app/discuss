@@ -1,6 +1,0 @@
-/*f-wss[rooms]-f 
-frontend==>
-join.tsx(loginUser,join)
-send.tsx(send)
-websocket.ts
-*/

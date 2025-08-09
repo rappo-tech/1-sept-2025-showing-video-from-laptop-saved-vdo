@@ -6,29 +6,17 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-
-model AllUsers {
-  id          String         @id @default(uuid())
-  createdAt   DateTime       @default(now())
-  userName    String
-  userInbox   UserInbox[]    // One-to-many inbox messages
-  userSentbox UserSentbox[]  // One-to-many sent messages
+model AllPosts{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+postName String
+allComments AllComments[]
 }
-
-model UserInbox {
-  id         String     @id @default(uuid())
-  createdAt  DateTime   @default(now())
-  userId     String
-  user       AllUsers   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  senderName String
-  msg        String
-}
-
-model UserSentbox {
-  id          String     @id @default(uuid())
-  createdAt   DateTime   @default(now())
-  userId      String
-  user        AllUsers   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reciverName String
-  msg         String
+model AllComments{
+id String @id @default(uuid())
+createdAt  DateTime @default(now())
+postId String
+post AllPosts @relation(fields:[postId],references:[id],onDelete:Cascade)
+userName String
+comment String
 }

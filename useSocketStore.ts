@@ -1,32 +1,34 @@
 import {create} from 'zustand'
-//type 
-type typeInsideTheStore={
-ws:WebSocket|null,
-setWs:(value:WebSocket|null)=>void, 
-isConnected:boolean, 
-setIsConnected:(value:boolean)=>void, 
-wsResponse:string, 
-setWsResponse:(value:string)=>void,
-loginUser:string, 
-setLoginUser:(value:string)=>void, 
-id:string,
-setId:(value:string)=>void, 
-msg:string, 
-setMsg:(value:string)=>void
-}
 
-//and what they  do 
-export const useWSocket=create<typeInsideTheStore>((set)=>({
+type websocketType={
+ws:WebSocket|null,
+setWs:(ws:WebSocket|null)=>void, 
+isConnected:boolean, 
+setIsConnected:(isConnected:boolean)=>void, 
+postName:string, 
+setPostName:(postId:string)=>void,
+userName:string, 
+setUserName:(userName:string)=>void, 
+comment:string, 
+setComment:(comment:string)=>void
+wsResponse:string
+setWsResponse:(wsResponse:string)=>void, 
+status:string, 
+setStatus:(value:string)=>void,
+}
+export const useSocket=create<websocketType>((set)=>({
 ws:null,
-setWs:(value:WebSocket|null)=>set({ws:value}), 
+setWs:(ws:WebSocket|null)=>set({ws}), 
 isConnected:false, 
-setIsConnected:(value:boolean)=>set({isConnected:value}), 
-wsResponse:'', 
-setWsResponse:(value:string)=>set({wsResponse:value}),
-loginUser:"", 
-setLoginUser:(value:string)=>set({loginUser:value}),
-id:"", 
-setId:(value:string)=>set({id:value}), 
-msg:"", 
-setMsg:(value:string)=>set({msg:value})
+setIsConnected:(isConnected:boolean)=>set({isConnected}), 
+postName:'', 
+setPostName:(postName:string)=>set({postName}),
+userName:'', 
+setUserName:(userName:string)=>set({userName}), 
+comment:"", 
+setComment:(comment:string)=>set({comment}),
+wsResponse:"",
+setWsResponse:(wsResponse:string)=>set({wsResponse}), 
+status:"",
+setStatus:(value:string)=>set({status:value})
 }))
