@@ -16,7 +16,7 @@ onClick={()=>signIn('google')}
 
   return (<div>
 
-<Link href={'/getAllPost'}>
+<Link href={'/join'}>
 <button className="bg-pink-900 hover:bg-amber-50">start stream </button>
 </Link>
 
@@ -25,4 +25,3 @@ onClick={()=>signIn('google')}
 
   </div>)
 }
-//6August2025-whatsapp(1:1)-frnt-bknd-wssRooms-frnt
