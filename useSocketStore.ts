@@ -1,28 +1,36 @@
+
 import {create} from 'zustand'
-type  streType={
-streamId:string, 
-setStreamId:(streamId:string)=>void, 
-ws:WebSocket|null,
+type insideStoreType={
+groupId:string, 
+setGroupId:(groupId:string)=>void, 
+ws:null|WebSocket, 
 setWs:(ws:WebSocket|null)=>void, 
-wsResponse:string,
-setWsResponse:(wsResponse:string)=>void,
-isConnected:boolean, 
-setIsConnected:(isConnected:boolean)=>void, 
-chat:string, 
-setChat:(chat:string)=>void
+wsResponse:string, 
+setWsResponse:(wsResponse:string)=>void, 
+msg:string,
+setMsg:(msg:string)=>void, 
+isConnected:boolean,
+setIsconnected:(isConnected:boolean)=>void, 
+status:string, 
+setStatus:(status:string)=>void, 
+userName:string, 
+setUserName:(userName:string)=>void
 }
 
 
-
-export const useSocketStore=create<streType>((set)=>({
-streamId:"", 
-setStreamId:(streamId:string)=>set({streamId}), 
-ws:null,
+export const stateStore=create<insideStoreType>((set)=>({
+groupId:'', 
+setGroupId:(groupId:string)=>set({groupId}), 
+ws:null, 
 setWs:(ws:WebSocket|null)=>set({ws}), 
-wsResponse:"",
-setWsResponse:(wsResponse:string)=>set({wsResponse}),
-isConnected:false, 
-setIsConnected:(isConnected:boolean)=>set({isConnected}), 
-chat:"", 
-setChat:(chat:string)=>set({chat})
+wsResponse:'', 
+setWsResponse:(wsResponse:string)=>set({wsResponse}), 
+msg:"",
+setMsg:(msg:string)=>set({msg}), 
+isConnected:false,
+setIsconnected:(isConnected:boolean)=>set({isConnected}), 
+status:'', 
+setStatus:(status:string)=>set({status}), 
+userName:"", 
+setUserName:(userName:string)=>set({userName})
 }))
