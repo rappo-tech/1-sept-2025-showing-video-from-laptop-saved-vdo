@@ -1,61 +1,62 @@
 import { WebSocketServer,WebSocket } from "ws";
-import http from 'http'
+import  http  from 'http'
 import prisma from "./lib/prisma";
-import { NextResponse } from "next/server";
+const server=http.createServer((req,res)=>{
+let body=''
+if(req.method==='POST'&&req.url==='/broadcast'){
+req.on('data',(chunk)=>body+=chunk)
+req.on('end',async()=>{
+const totalHotels=await prisma.allHotels.findMany({
+include:{bookedUser:true}
+})
+const parsedBody=JSON.parse(body) as {userName:string,hotelName:string,quantity:number,hotelId:string}
+const  {hotelId,userName,quantity,hotelName}=parsedBody
+allHotels[hotelId]?.forEach((client)=>{
+if(client.readyState===WebSocket.OPEN){
+client.send(JSON.stringify({msg:`user:${userName},quanity:${quantity},hotel:${hotelName}`,all:totalHotels}))
+}
+})
 
-const  server=http.createServer()
-
-const allGroups :Record<string,Set<{socket:WebSocket,userName:string}>>={}
-const wss = new WebSocketServer({server})
+})
+}
 
 
 
+res.end()
+})
+
+const allHotels :Record<string,Set<WebSocket>>  ={}
+const wss=new WebSocketServer({server})
 wss.on('connection',(socket:WebSocket)=>{
-socket.on('message',async(data:string)=> {
-const parsedMsg=JSON.parse(data)
-const {action,groupId,msg,userName}=parsedMsg as { action:string,groupId:string,msg?:string,userName:string}
-if(action==='join'){
-if(!allGroups[groupId]){
-allGroups[groupId]= new Set()
-}
-allGroups[groupId].add({socket,userName:userName})
-}
-if(action==='msg' ){
-// save msg to prisma db 
-const findUser=await prisma.allUsers.findFirst({
-where:{userName}
+
+socket.on('message',async(data:string)=>{
+const totalHotels=await prisma.allHotels.findMany({
+include:{bookedUser:true}
 })
-if(!findUser){
-return NextResponse.json('cant find user ',{status:404})
+const parsedData=JSON.parse(data)
+const {hotelId}=parsedData as{hotelId:string,userName:string,quantity:number,userType:string}
+if(!allHotels[hotelId]){
+allHotels[hotelId]=new Set()
 }
-await prisma.allMsgs.create({
-data:{userId:findUser.id,msgs:msg}
+allHotels[hotelId].add(socket)
+allHotels[hotelId].forEach((client)=>{
+if(client.readyState===WebSocket.OPEN){
+client.send(JSON.stringify({msg: `you are connected  `,all:totalHotels}))
+}
 })
-if (userName === 'tvs9') {
-  socket.send(JSON.stringify({ capital: 'you are banned' }));
-  return; // Stop further processing 
+})
+
+socket.on('close',()=>{
+for(const hotelId in allHotels){
+allHotels[hotelId].delete(socket)
+console.log(` soket is  dead !!! `)
 }
+})
 
-allGroups[groupId].forEach((client) => {
-  if (client.socket.readyState === WebSocket.OPEN && client.userName !== "tvs9") {
-    client.socket.send(JSON.stringify({ capital: msg?.toUpperCase() }));
-  }
-});//==>this thing  is like send msg to 
 
-}
-
-}) 
- 
-socket.on('close', () => {
-  for (const groupId in allGroups) {
-    const clientToRemove = Array.from(allGroups[groupId])
-      .find(client => client.socket === socket);
-    if (clientToRemove) {
-      allGroups[groupId].delete(clientToRemove);
-    }
-    console.log(`websocket is dead`);
-  }
-});
 
 })
-server.listen(8080,()=>console.log('websocket server at port 8080'))
+
+
+
+server.listen(8080,()=>console.log('websocket server strted at port:8080'))
