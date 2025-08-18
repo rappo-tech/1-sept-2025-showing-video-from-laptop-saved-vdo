@@ -1,26 +1,21 @@
 import {create} from 'zustand'
-export type stateStore={
-providerAdmin:string, 
-setProviderAdmin:(providerAdmin:string)=>void, 
-ws:WebSocket|null, 
+type userStateType={
+arr:string[], 
+setArr:(arr:string[])=>void, 
+trainName:string,
+setTrainName:(trainName:string)=>void, 
+ws:null|WebSocket, 
 setWs:(ws:WebSocket|null)=>void, 
 isConnected:boolean, 
-setIsConnected:(isConnected:boolean)=>void, 
-onlineProviders:string[], 
-setOnelineProviders:(onlineProviders:string[])=>void, 
-msgs:string[], 
-setMsgs:(msgs:string[])=>void
+setIsConnected:(isConnected:boolean)=>void
 }
-
-export const userStateStore=create<stateStore>((set)=>({
-providerAdmin:"", 
-setProviderAdmin:(providerAdmin:string)=>set({providerAdmin}), 
+export const userStateStore=create<userStateType>((set)=>({
+arr:[], 
+setArr:(arr:string[])=>set({arr}), 
+trainName:'',
+setTrainName:(trainName:string)=>set({trainName}), 
 ws:null, 
-setWs:(ws:null|WebSocket)=>set({ws}), 
-isConnected:false,
-setIsConnected:(isConnected:boolean)=>set({isConnected}), 
-onlineProviders:[], 
-setOnelineProviders:(onlineProviders:string[])=>set({onlineProviders}), 
-msgs:[], 
-setMsgs:(msgs:string[])=>set({msgs})
+setWs:(ws:WebSocket|null)=>set({ws}), 
+isConnected:false, 
+setIsConnected:(isConnected:boolean)=>set({isConnected})
 }))

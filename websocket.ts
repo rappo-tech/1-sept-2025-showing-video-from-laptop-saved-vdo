@@ -1,65 +1,50 @@
-import  http from 'http'
-import { WebSocketServer,WebSocket} from 'ws'
-const server= http.createServer((req,res)=>{
-let body=""
-if(req.method==="POST" && req.url==='/broadcast'){
-req.on('data',(chunk)=>body+=chunk)
-req.on('end',()=>{
-const parsedData=JSON.parse(body) as {action:string,providerAdmin:string,msg:string}
-const {action,providerAdmin,msg}=parsedData
-if(action==='JOIN'){
-allOnlineServiceProvider[providerAdmin].forEach((client)=>{
-if(client.readyState===WebSocket.OPEN){
-client.send(JSON.stringify({msg:msg.toUpperCase()}))
-}
-})
-}
-})
-}
-res.end()
-})
-
-
-const allOnlineServiceProvider:Record<string, Set<WebSocket>>={}
-const  wss= new WebSocketServer({server})
-
-const brodcastAllOnline=()=>{
-const objectAll= Object.keys(allOnlineServiceProvider)
-wss.clients.forEach((client)=>{
-if(client.readyState===WebSocket.OPEN){
-client.send(JSON.stringify({onlineProviders:objectAll}))
-}
-})
-}
+import { WebSocketServer,WebSocket } from "ws";
+import http from 'http'
+const server=http.createServer()
+let arr=['seat1','seat2','seat3','seat4','seat5']
+const allTrains :Record<string,Set<WebSocket>>={}
+const wss= new WebSocketServer({server})
 
 wss.on('connection',(socket:WebSocket)=>{
 
 socket.on('message',(data:string)=>{
-const msgData=JSON.parse(data) as {action:string,providerAdmin:string,msg:string}
-const {action,providerAdmin,msg}=msgData
-if(action==='JOIN'){
-if(!allOnlineServiceProvider[providerAdmin]){
-allOnlineServiceProvider[providerAdmin]=new Set()
+const parsedData=JSON.parse(data) as {action:'join',trainName:string,seat:string}
+const {action,trainName,seat}=parsedData
+if(action==='join'){
+if(!allTrains[trainName]){
+allTrains[trainName]=new Set()
 }
-allOnlineServiceProvider[providerAdmin].add(socket)
-allOnlineServiceProvider[providerAdmin].forEach((client)=>{
-if(client.readyState==WebSocket.OPEN){
-allOnlineServiceProvider[providerAdmin].forEach((client)=>{
-client.send(JSON.stringify({msg:msg.toUpperCase()}))
+allTrains[trainName].add(socket)
+}
+const newArr= arr.map((x)=>x===seat?x+'  already booked':x)
+arr=newArr
+allTrains[trainName].forEach((client)=>{
+if(client.readyState===WebSocket.OPEN){
+client.send(JSON.stringify({newArr}))
+}
 })
-}
 })
-brodcastAllOnline()
-}
 
 
-})
+
 socket.on('close',()=>{
-for(const providerAdmin in allOnlineServiceProvider){
-allOnlineServiceProvider[providerAdmin].delete(socket)
-brodcastAllOnline()
+for(const trainName in allTrains){
+allTrains[trainName].delete(socket)
+console.log('socket is closed ')
 }
 })
+
+
+
+
+
 })
-server.listen(8080,()=>console.log('websocket server strated at port 8080'))
-//18August25-RealTimeListOfActiveUser-F-wss(join)-b-wss(sendMsg)-F
+
+
+
+
+
+
+
+
+server.listen(8080,()=>console.log('websocket server at port 8080'))
