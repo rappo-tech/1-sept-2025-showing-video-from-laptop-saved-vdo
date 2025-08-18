@@ -1,62 +1,65 @@
-import { WebSocketServer,WebSocket } from "ws";
-import  http  from 'http'
-import prisma from "./lib/prisma";
-const server=http.createServer((req,res)=>{
-let body=''
-if(req.method==='POST'&&req.url==='/broadcast'){
+import  http from 'http'
+import { WebSocketServer,WebSocket} from 'ws'
+const server= http.createServer((req,res)=>{
+let body=""
+if(req.method==="POST" && req.url==='/broadcast'){
 req.on('data',(chunk)=>body+=chunk)
-req.on('end',async()=>{
-const totalHotels=await prisma.allHotels.findMany({
-include:{bookedUser:true}
-})
-const parsedBody=JSON.parse(body) as {userName:string,hotelName:string,quantity:number,hotelId:string}
-const  {hotelId,userName,quantity,hotelName}=parsedBody
-allHotels[hotelId]?.forEach((client)=>{
+req.on('end',()=>{
+const parsedData=JSON.parse(body) as {action:string,providerAdmin:string,msg:string}
+const {action,providerAdmin,msg}=parsedData
+if(action==='JOIN'){
+allOnlineServiceProvider[providerAdmin].forEach((client)=>{
 if(client.readyState===WebSocket.OPEN){
-client.send(JSON.stringify({msg:`user:${userName},quanity:${quantity},hotel:${hotelName}`,all:totalHotels}))
+client.send(JSON.stringify({msg:msg.toUpperCase()}))
 }
 })
-
+}
 })
 }
-
-
-
 res.end()
 })
 
-const allHotels :Record<string,Set<WebSocket>>  ={}
-const wss=new WebSocketServer({server})
+
+const allOnlineServiceProvider:Record<string, Set<WebSocket>>={}
+const  wss= new WebSocketServer({server})
+
+const brodcastAllOnline=()=>{
+const objectAll= Object.keys(allOnlineServiceProvider)
+wss.clients.forEach((client)=>{
+if(client.readyState===WebSocket.OPEN){
+client.send(JSON.stringify({onlineProviders:objectAll}))
+}
+})
+}
+
 wss.on('connection',(socket:WebSocket)=>{
 
-socket.on('message',async(data:string)=>{
-const totalHotels=await prisma.allHotels.findMany({
-include:{bookedUser:true}
-})
-const parsedData=JSON.parse(data)
-const {hotelId}=parsedData as{hotelId:string,userName:string,quantity:number,userType:string}
-if(!allHotels[hotelId]){
-allHotels[hotelId]=new Set()
+socket.on('message',(data:string)=>{
+const msgData=JSON.parse(data) as {action:string,providerAdmin:string,msg:string}
+const {action,providerAdmin,msg}=msgData
+if(action==='JOIN'){
+if(!allOnlineServiceProvider[providerAdmin]){
+allOnlineServiceProvider[providerAdmin]=new Set()
 }
-allHotels[hotelId].add(socket)
-allHotels[hotelId].forEach((client)=>{
-if(client.readyState===WebSocket.OPEN){
-client.send(JSON.stringify({msg: `you are connected  `,all:totalHotels}))
+allOnlineServiceProvider[providerAdmin].add(socket)
+allOnlineServiceProvider[providerAdmin].forEach((client)=>{
+if(client.readyState==WebSocket.OPEN){
+allOnlineServiceProvider[providerAdmin].forEach((client)=>{
+client.send(JSON.stringify({msg:msg.toUpperCase()}))
+})
 }
 })
-})
+brodcastAllOnline()
+}
 
+
+})
 socket.on('close',()=>{
-for(const hotelId in allHotels){
-allHotels[hotelId].delete(socket)
-console.log(` soket is  dead !!! `)
+for(const providerAdmin in allOnlineServiceProvider){
+allOnlineServiceProvider[providerAdmin].delete(socket)
+brodcastAllOnline()
 }
 })
-
-
-
 })
-
-
-
-server.listen(8080,()=>console.log('websocket server strted at port:8080'))
+server.listen(8080,()=>console.log('websocket server strated at port 8080'))
+//18August25-RealTimeListOfActiveUser-F-wss(join)-b-wss(sendMsg)-F

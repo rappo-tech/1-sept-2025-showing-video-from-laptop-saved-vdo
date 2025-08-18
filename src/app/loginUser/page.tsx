@@ -2,82 +2,107 @@
 import { useState } from "react"
 import { userStateStore } from "../../../useSocketStore"
 import axios from "axios"
-import Link from "next/link"
 
-export default function LoginUser() {
-const {allHotel,setAllHotel,userName,setUserName,quantity,setQuantity
+export default  function LoginUser(){
+const {ws,
+setWs,setIsConnected,isConnected,
+msgs,setOnelineProviders,onlineProviders, 
+providerAdmin,setProviderAdmin
 }=userStateStore()
+const[msg,setMsg]=useState<string>('')
 const[status,setStatus]=useState<string>('')
-const[active,setActive]=useState<string>('')
 
-//getAllHotel 
-const getAllHotel=async()=>{
-try{
-const response=await axios.post('/api/getRooms',{userName},{headers:{'Content-Type':"application/json"}})
-if(response.status===201){
-setAllHotel(response.data)
-}
-}catch{
-setStatus('try catch err ')
-}
+
+//joinws
+const joinws=()=>{
+const  socket=new WebSocket('ws://localhost:8080/')
+socket.onopen=()=>{
+
+socket.send(JSON.stringify({action:'JOIN',providerAdmin,msg}))
+setWs(socket)
+setIsConnected(true)
 }
 
-//bookRoomInHotel
-const  bookRooms=async()=>{
+socket.onmessage=(event)=>{
+const parrsedMsg=JSON.parse(event.data)
+  if (parrsedMsg.msg) {
+    userStateStore.setState((state) => ({
+      msgs: [...state.msgs, parrsedMsg.msg],   // append to array
+    }));
+  }
+if (Array.isArray(parrsedMsg.onlineProviders)) {
+  setOnelineProviders(parrsedMsg.onlineProviders);
+}
+
+
+}
+
+socket.onclose=()=>{
+setWs(null)
+setIsConnected(false)
+}
+}
+//send msg
+const sendMsg=()=>{
+if(!ws) return 
+ws.send(JSON.stringify({action:'JOIN',providerAdmin,msg}))
+}
+
+const  backenSendMsg=async()=>{
 try{
-const response=await axios.post('/api/bookRoom',{userName,hotelName:active,quantity},{headers:{'Content-Type':"application/json"}})
+const response=await axios.post('/api/sendMsgs',{providerAdmin,msg})
 if(response.status===201){
 setStatus(response.data)
 }
 }catch{
-setStatus('try catch errror ')
+setStatus('error whille sending backend msg ')
 }
 }
+
 
 return (<div>
 
+
 <input
 type="text"
-placeholder="enter just==> 'user'  "
-value={userName}
-onChange={(e)=>setUserName(e.target.value)}
+placeholder="enetr provider admin"
+value={providerAdmin}
+onChange={(e)=>setProviderAdmin(e.target.value)}
 />
-<button onClick={getAllHotel}>get all hotel  </button>
-
-
+<button onClick={joinws}>join wss</button>
+<p>{isConnected?'connected':'disconnceted'}</p>
 
 
 <div>{
-allHotel.map((element,index)=>{
+msgs.map((elemnt,index)=>{
 return <div key={index}>
-<p>{element.hotelName}</p>
-<button onClick={()=> setActive(element.hotelName)}>{element.roomsLeft}</button>
-{active===element.hotelName &&
-<div>
-<input
-type="number"
-placeholder="enter your qunatity "
-value={quantity}
-onChange={(e)=>setQuantity(Number(e.target.value))}
-/>
-<button onClick={bookRooms}>book hotel </button>
-
-
-</div>
-}
+<p>{elemnt}</p>
 </div>
 })
     }</div>
 
 
-<Link href={'/loginAdmin'}>
-<button className="bg-green-600" >go to admin blog </button>
-</Link>
+<div>{
+onlineProviders.map((elemnt,index)=>{
+return <div key={index}>
+<p className="bg-violet-300">{elemnt}</p>
+</div>
+})
+    }</div>
 
 
+
+
+<input
+type="text"
+placeholder="enetr your msg you want to send "
+value={msg}
+onChange={(e)=>setMsg(e.target.value)}
+/>
+<button onClick={sendMsg}>join wss</button>
+<button className="bg-amber-600"  onClick={backenSendMsg}>send msg to baceknd </button>
 
 <p>warning:{status}</p>
-
 
 
 </div>)

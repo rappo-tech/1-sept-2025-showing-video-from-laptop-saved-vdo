@@ -1,16 +1,22 @@
 /*
-1st faeture- user booking and admin dashbored shown 
-2nd feature- payment processing 
-hotelName:xyz
-totalRoomsAviable:102
-bookedUser:[userName,roomName]
-f---backend---wss---f
-seed.ts==>seedHotelname,totalRoomAvble,
+urbanclap--
 
-api==>1.getRooms.ts(user-allHotels,admin-allHotels+bookedUser)
-,2.bookRoom.ts(send data to websocket.ts),
+allServiceProviders{
+serviceName, 
+serviceProviderName, 
+serviceChat:[serviceName,sender:userName,msg]
+}
 
-3.webscoket.ts==>(send updated allHotels+bookedUser to logAdmin.tsx)
-frontend==>4.loginUser.tsx(1,2)(edge,brav),5.loginAdmin.tsx(1,3)(chrome)
+
+feature:{serviceGiver:user}chat,show who are online & offline 
+
+api==>1.getProviders.ts(diff 4 user and admin),2.sendMsgs.ts,
+3.websoket.ts==> allServiceGuysObj:<string,websocket>={}
+frontend==>4.loginUser.tsx,(chrome)(1,2)
+5.loginAdmin.tsx(online),(brave)=>(1,2)
+logiAdmin.tsx(offline)(edge)=>(1,2)
+6.useStateStore.ts
+
+
 
 */
