@@ -1,21 +1,30 @@
 import {create} from 'zustand'
-type userStateType={
-arr:string[], 
-setArr:(arr:string[])=>void, 
-trainName:string,
-setTrainName:(trainName:string)=>void, 
+type userStore={
+allUser:string[], 
+setAllUser:(allUser:string[])=>void
 ws:null|WebSocket, 
 setWs:(ws:WebSocket|null)=>void, 
+userName:string, 
+setUserName:(userName:string)=>void, 
 isConnected:boolean, 
 setIsConnected:(isConnected:boolean)=>void
+sender:string, 
+setSender:(sender:string)=>void, 
+reciver:string, 
+setReciver:(reciver:string)=>void, 
 }
-export const userStateStore=create<userStateType>((set)=>({
-arr:[], 
-setArr:(arr:string[])=>set({arr}), 
-trainName:'',
-setTrainName:(trainName:string)=>set({trainName}), 
+
+export const userStateStore=create<userStore>((set)=>({
+allUser:[], 
+setAllUser:(allUser:string[])=>set({allUser}),
 ws:null, 
 setWs:(ws:WebSocket|null)=>set({ws}), 
+userName:'', 
+setUserName:(userName:string)=>set({userName}), 
 isConnected:false, 
-setIsConnected:(isConnected:boolean)=>set({isConnected})
+setIsConnected:(isConnected:boolean)=>set({isConnected}), 
+sender:'', 
+setSender:(sender:string)=>set({sender}), 
+reciver:'', 
+setReciver:(reciver:string)=>set({reciver})
 }))

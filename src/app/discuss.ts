@@ -1,16 +1,21 @@
 /*
-irctc---
+linkedIn---
 
-websocket.ts ---- in memory array  [array]
+websocket.ts---allUsers:<userName,websocket>={}
 
-(chrome browser)userOne.tsx--1st join then send all array,2nd time send seatNo.
-so book and all the connected clinet again get that array 
-saying seat  no 32 is blocked 
 
-(edge broswer)userTwo.tsx---1st  join  then send all array inclund saying seat32 
-is blocked  and if user2 booked seat20   and send(seatNo,action:book)
-then again a new updated array where seat20 and seat30 is blocked 
-will came 
 
-18August2025-IRCTC-Realtime-Booking-dashbord
+
+user.tsx chrome---
+Fn join--action:"JOIN",userName:chrome, 
+Fn sendMsg--action:"SENDMSG",sender:chrome,reciver:edge,msg, 
+onMessage=()=>{}//getting msg
+Fn sendConfirmation---"CONFIRMMSG",sender:chrome,msg:'got msg'
+
+userTwo.tsx brave---(join func:send join,userOne),
+(send senderName,msg)
+
+
+
+
 */
