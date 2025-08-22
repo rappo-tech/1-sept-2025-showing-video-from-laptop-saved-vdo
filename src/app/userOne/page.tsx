@@ -15,6 +15,27 @@ const [all,setAll]=useState<all[]>([])
 const[status,setStatus]=useState<string>('')
 const[adminName,setAdminName]=useState<string>('')
 const[userName,setUserName]=useState<string>('')
+const[ticketSize,setTicketSize]=useState< number>(0)
+
+
+//send data to backend 
+const backend=async()=>{
+try{
+const res= await axios.post('http://localhost:8080/booking',{userName,ticketSize},{headers:{'Content-Type':"application/json"}})
+if (res.data.success){
+setStatus(`ticket id ${res.data.ticketId}`)
+}else{
+setStatus('err in backend ')
+}
+}catch{
+setStatus('try catch error ')
+}
+}
+
+
+
+
+
 
 
 //join
@@ -59,6 +80,16 @@ placeholder='enter userName... '
 value={userName}
 onChange={(e)=>setUserName(e.target.value)}
 />
+<input
+type='number'
+placeholder='enter ticketsize... '
+value={ticketSize}
+onChange={(e)=>setTicketSize(Number(e.target.value))}
+/>
+<button   onClick={backend}>sedn to backend </button>
+
+
+
 <p>adminName:{adminName}</p>
 <button  onClick={join}>join ws </button>
 <p>{isConnected?"connected":"disconnected"}</p>

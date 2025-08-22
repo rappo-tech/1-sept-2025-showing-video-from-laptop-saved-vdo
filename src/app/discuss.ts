@@ -1,45 +1,20 @@
 /*
-blinkit---
+bookmyshow---
 
-AllAdmins:[
-adminsName,productName
-adminsOrderHistory:[userName]
-]
-
-AllUsers:[userName,
-allOrders:[adminName,productName]
-]
-
-1.prisma migrate reset 
-2.add queue master in websocket.ts and write worker2.ts
-3.vdo and audio tag 
-4.add css to  and  -dayOne.t
+users.tsx
+1.send userName,ticketsize to  wwebsocket.ts
 
 
+websocket.ts 
+1.wss.ts send userName,ticketSize to queueworker.ts
+2.recive (sucess msg with userName,ticketId) from worker.ts 
+3.websocket.ts send back to user.tsx
 
-
-api---getAllProducts.ts,saveToProduct.ts 
-webscoket.ts--
-frontend.tsx---loginUsers.tsx,loginAdmin.tsx
-
-
-
-
--Status changes: preparing → packed → dispatched → delivered
--"Only 3 item left" counters updating live
-
-1.websocket.ts(){totalitems:50},setinterval(5sec, preparing),
-if someone buy then 'only 3 item left'send msg to all clients 
-and parllelley after 5 sec send  status change 
-
-
-2.user.tsx---chrome====buy  and strat getting status change 
-user.tsx---edge====buy and strat getting statys change & chrome will get the 
-'only 3 item left' msg 
-user.tsx---brave===buy and strat getting statuc change & alll 3 
-chrome,edge,brave  get the 'only 3 item left' msg 
-
-
+queueWorker.ts
+1.worker.ts  recieve data from websocket.ts
+2.then put in prisma sql db 
+3.genrate  ticketId:math.random()
+4.wroker.ts send (sucess msg userName,ticketId) back to the websocket.ts
 
 
 */
