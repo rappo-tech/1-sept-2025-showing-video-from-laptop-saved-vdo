@@ -6,15 +6,17 @@ users.tsx
 
 
 websocket.ts 
-1.wss.ts send userName,ticketSize to queueworker.ts
-2.recive (sucess msg with userName,ticketId) from worker.ts 
-3.websocket.ts send back to user.tsx
+1.websocket.ts  send(userName,ticketSize) to worker.ts 
+2.send (msg:'your request is in waiting ' ) to that specific user 
+3.receive  the sucees msg and ticketId:math.random() from websocket.ts
+4.send(msg:"your reequest has sucess its your ticketId")to that 
+specific user
+
+
 
 queueWorker.ts
-1.worker.ts  recieve data from websocket.ts
-2.then put in prisma sql db 
-3.genrate  ticketId:math.random()
-4.wroker.ts send (sucess msg userName,ticketId) back to the websocket.ts
-
+1.receive the  userName,ticketSize from websocket.ts 
+2.generate the ticketId:math.random()
+3.send(msg:"your reequest has sucess its your ticketId")to websoket.ts
 
 */
