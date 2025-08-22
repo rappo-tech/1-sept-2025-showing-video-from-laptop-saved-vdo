@@ -6,20 +6,35 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllServiceProviders{
+model AllAdmins{
 id String @id @default(uuid())
 createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt
-serviceName String
-serviceAdmin String
-chats Chats[]
-}
-model Chats{
-id String @id @default(uuid())
-createdAt  DateTime @default(now())
 updatedAt DateTime  @updatedAt
-providerId  String
-serviceProvider  AllServiceProviders @relation(fields:[providerId],references:[id],onDelete:Cascade)
-sender String
-msg String
+adminName String
+productName String
+adminHistory  AdminHistory[]
+}
+model AdminHistory{
+id String @id @default(uuid())
+createdAt DateTime   @default(now())
+updatedAt DateTime   @updatedAt
+adminId String
+admins AllAdmins @relation(fields:[adminId],references:[id],onDelete: Cascade)
+userName String
+}
+model AllUsers{
+id String @id @default(uuid())
+createdAt  DateTime  @default(now())
+updatedAt  DateTime  @updatedAt
+userName String
+userHistory UserHistory[]
+}
+model UserHistory{
+id String @id @default(uuid())
+createdAt  DateTime  @default(now())
+updatedAt  DateTime  @updatedAt
+userId String
+user AllUsers@relation(fields:[userId],references:[id],onDelete: Cascade)
+adminName String
+productName String
 }

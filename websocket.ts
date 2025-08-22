@@ -2,64 +2,97 @@ import { WebSocketServer,WebSocket } from "ws";
 import http from 'http'
 const server=http.createServer()
 const wss=new WebSocketServer({server})
-const allOnlinUsers :Record<string,WebSocket>={}
+import * as dotenv from 'dotenv'
+dotenv.config()
+import Redis from "ioredis";
+import { Queue } from "bullmq";
+const redis=new Redis(process.env.REDIS_URL!,{
+ maxRetriesPerRequest: null, // Required for Upstash
+  connectTimeout: 10000, // Prevent hanging
+  enableOfflineQueue: false, // Avoid buffering
+})
+const queue= new Queue('blinkit',{
+connection:redis,
+defaultJobOptions:{
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 1000 },
+    removeOnComplete: true, // Remove job after success
+    removeOnFail: true, // Remove job after failing
+}
+})
+
+
+
+const allAdmins :Record<string,Set<WebSocket>>={}
+let leftItems=23
+const status=['preparing','packed','shipped','out of delivery','deliverd today']
+
+
 
 wss.on('connection',(socket:WebSocket)=>{
 
+const broadcastToAll=()=>{
+wss.clients.forEach((client)=>{
+if(client.readyState===WebSocket.OPEN){
+client.send(JSON.stringify({type:"JOIN",msg:`only ${leftItems} items left `}))
+leftItems--
+console.log( 'brodcast happend ')
+}
+}
+)}
+
 
 socket.on('message',(data:string)=>{
-const parsedData=JSON.parse(data)as {action:string,userName?:string,sender?:string,reciver?:string,msg?:string}
-const {action,userName,sender,reciver,msg}= parsedData
+const parsedData=JSON.parse(data) as {action:string,adminName:string,userName?:string}
+const {action,adminName,userName}=parsedData
+console.log(`action:${action} and orderId:${adminName}`)
 
-const broadcastmsg=()=>{
-wss.clients.forEach((client)=>{
-const allOnlinUsers2=Object.keys(allOnlinUsers)
+
+
+const sendStatus=(adminName:string,client:WebSocket)=>{
+
+let count=0
+const interval=setInterval(() => {
+if(count>=status.length){
+clearInterval(interval)
+//put the data in queue ==>worker.ts 
+queue.add('blinkit',{userName,adminName})
+
+}    
 if(client.readyState===WebSocket.OPEN){
-client.send(JSON.stringify({type:'JOIN',all:allOnlinUsers2}))
-console.log('broad casted to all the active users ')
+client.send(JSON.stringify({type:"STATUS",msg:status[count]}))
+console.log('status is gone ')
+}
+count++
+}, 5*1000);
+
+
+
+}
+
+if(action==='JOIN'){
+if(!allAdmins[adminName]){
+allAdmins[adminName]=new Set()
+}
+allAdmins[adminName].add(socket)
+broadcastToAll()
+sendStatus(adminName,socket)
 }
 })
-}
-
-const  sendMsgToOne=(sender:string,reciver:string,msg:string)=>{
-const target= allOnlinUsers[reciver]
-if(target.readyState===WebSocket.OPEN){
-target.send(JSON.stringify({type:"SENDMSG",sender,msg:msg.toUpperCase()}))
-console.log(`1.msg sent sender:${sender},msg:${msg}`)
-}
-}
-const sendConfirmMsg=(sender:string,msg:string)=>{
-const target= allOnlinUsers[sender]
-if(target.readyState===WebSocket.OPEN){
-target.send(JSON.stringify({type:"CONFIRMMSG",msg:msg.toUpperCase()}))
-console.log(`2.confirm msg gone to sender:${sender},msg:${msg}`)
-}
-}
-if(action==='JOIN'&&userName){
-if(!allOnlinUsers[userName]){
-allOnlinUsers[userName]=socket
-}
-broadcastmsg()
-}else if(action==='SENDMSG'&& sender && reciver &&msg){
-sendMsgToOne(sender,reciver,msg)
-}else if(action==='CONFIRMMSG'&& sender && msg){
-sendConfirmMsg(sender,msg)
-}
-
-}) 
 
 socket.on('close',()=>{
-for(const userName in allOnlinUsers){
-if (allOnlinUsers[userName]===socket){
-delete allOnlinUsers[userName]
-console.log('websoxker closed ')
-}
+for(const adminId  in  allAdmins){
+allAdmins[adminId].delete(socket)
+console.log('websocket deleted sucessfullly ')
 }
 })
 
 
 
 
+
 })
 
-server.listen(8080,()=>console.log('wss server port:8080'))
+
+
+server.listen(8080,()=>console.log('wss port started at port:8080'))

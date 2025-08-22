@@ -1,17 +1,26 @@
 import prisma from "../lib/prisma";
 export  async function main() {
-  await prisma.allServiceProviders.createMany({
-  data:[
-    {serviceName:'serviceX',serviceAdmin:'admin1'}, 
-      {serviceName:'servicey',serviceAdmin:'admin2'},   {serviceName:'serviceC',serviceAdmin:'admin6'}, 
-        {serviceName:'servicez',serviceAdmin:'admin3'}, 
-          {serviceName:'serviceA',serviceAdmin:'admin4'}, 
-            {serviceName:'serviceB',serviceAdmin:'admin5'}, 
-  ]
-  })
-console.log ('seedng done ')
-}
+await prisma.allAdmins.createMany({
+data:[
+{adminName:'admin11',productName:'prod13'}, 
+{adminName:'admin22',productName:'prod23'}, 
+{adminName:'admin32',productName:'prod3w'}, 
+{adminName:'admin42',productName:'prod44'}, 
+{adminName:'admin52',productName:'prod55'}, 
+]
+})
+console.log('seed done for all admins')
+await prisma.allUsers.createMany({
+data:[
+{userName:"user1"}, 
+{userName:"user2"}, 
+{userName:"user3"}, 
+]
+})
 
+
+console.log ('seedng done  for  all users ')
+}
 
 
 main()
