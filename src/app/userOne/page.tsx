@@ -1,69 +1,65 @@
 'use client'
-import { useState } from "react"
-import { userStateStore } from "../../../useSocketStore"
-
-export default  function UserOne() {
-
-const {setWs,isConnected,setIsConnected,
-response,setResponse
+import { useState } from "react";
+import { userStateStore } from "../../../useSocketStore";
+import axios from "axios";
+export default function User() {
+const{setWs,isConnected,setIsConnected,response, 
+setResponse,setUserName,userName
 }=userStateStore()
-
-const[userName,setUserName]=useState('')
-const[ticketSize,setTicketSize]=useState<number>(0)
-const[allSeats,setAllSeats]=useState<string[]>([])
+const[status,setStatus]=useState<string>('')
 
 
-//join ws
-const joinws=async()=>{
-const socket=new WebSocket('ws://localhost:8080/')
+const join=()=>{
+const socket= new WebSocket('ws://localhost:8080/')
 
 socket.onopen=()=>{
-socket.send(JSON.stringify({action:'JOIN',userName,ticketSize}))
+socket.send(JSON.stringify({action:"JOIN",userName,token:status}))
 setWs(socket)
 setIsConnected(true)
 }
 socket.onmessage=(event)=>{
-const parsedData=JSON.parse(event.data)
-if(parsedData.type==='JOIN'){
-setResponse(parsedData.msg)
-setAllSeats(parsedData.seats)
+const parsedMsg=JSON.parse(event.data) 
+if(parsedMsg.type==='JOIN'){
+setResponse(parsedMsg.msg)
 }
 }
 socket.onclose=()=>{
-setIsConnected(false)
 setWs(null)
+setIsConnected(false)
+}
+
+
+}
+
+const getToken=async()=>{
+try{
+const response=await axios.post('/api/protected/getToken',{userName},{headers:{'Content-Type':"application/json"}})
+if(response.status===201){
+setStatus(response.data)
+}
+}catch{
+setStatus('try catch  while getiing  token ')
 }
 }
 
-return(<div>
+
+
+return (<div>
 
 <input
 type="text"
-placeholder="enter your userName "
+placeholder="enter userName"
 value={userName}
 onChange={(e)=>setUserName(e.target.value)}
 />
+<button onClick={getToken}>get Token </button>
 
-<input
-type='number'
-placeholder="enter your ticket size"
-value={ticketSize}
-onChange={(e)=>setTicketSize(Number(e.target.value))}
-/>
+<button  onClick={join}>join ws </button>
 
-<button onClick={joinws}  >join ws </button>
-<p>{isConnected?'connected':"disconnected"}</p>
 
-<p>response:{response}</p>
-
-<div>{
-allSeats.map((element,index)=>{
-return <div key={index}>
-<p>{element}</p>
-</div>
-})
-    }</div>
-
+<p>{isConnected?"connected":"disconnectd"}</p>
+<p>wsResposne:{response}</p>
+<p>warning/token:{status}</p>
 
 
 
