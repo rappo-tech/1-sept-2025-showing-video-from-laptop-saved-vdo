@@ -6,11 +6,19 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllBookedTickets{
-id String @id @default(uuid())
-createdAt DateTime @default(now())
-updatedAt DateTime  @updatedAt
-userName String
-ticketSize Int
-ticketId  Int
+model AllOffice {
+  id           String        @id @default(uuid())
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  officeName   String
+  allEmployee  AllEmployee[] // ✅ One office → many employees
+}
+
+model AllEmployee {
+  id            String     @id @default(uuid())
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  officeId      String
+  allOffice     AllOffice  @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  employeeName  String
 }

@@ -1,17 +1,7 @@
 /*
-odoo---
+allOffices:[office,allemployees:[]]
 
-user.tsx===> 
-
-
-getToken==>
-
-
-webSocket.ts==>
-
-
-
-
+allEmplloyees:[userName]
 
 
 
