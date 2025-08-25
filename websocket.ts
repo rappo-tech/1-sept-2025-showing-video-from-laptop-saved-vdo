@@ -1,100 +1,124 @@
 import { WebSocketServer,WebSocket } from "ws";
 import http from 'http'
-import Redis from 'ioredis'
+import {Redis} from 'ioredis'
 import { Queue } from "bullmq";
-import * as dotenv  from  'dotenv'
+import * as  dotenv from 'dotenv'
 dotenv.config()
+
+
 const server=http.createServer()
-const allOffices :Record<string,{userName:string,socket:WebSocket}[]>={}
-const redis=new Redis(process.env.REDIS_URL!, {
+const allchannels :Record<string,{userName:string,socket:WebSocket}[]>={}
+const wss=new WebSocketServer({server})
+const redis= new  Redis(process.env.REDIS_URL!, {
  maxRetriesPerRequest: null, // Required for Upstash
   connectTimeout: 10000, // Prevent hanging
   enableOfflineQueue: false, // Avoid buffering
 
 })
-const queue= new Queue('odoo',{connection:redis,
+const queue= new Queue('discord',{connection:redis,
     defaultJobOptions:{
     attempts: 3,
     backoff: { type: 'exponential', delay: 1000 },
     removeOnComplete: true, // Remove job after success
     removeOnFail: true, // Remove job after failing
-}})
+} }) 
 
-//allOffice={ 
-// office1:[{userOne:chrome},{usertwo:edge}], 
-//   office2:[{userOne:brave}],
-//}
 
-const wss=new WebSocketServer({server})
+
 
 wss.on('connection',(socket:WebSocket)=>{
 
 socket.on('message',(data:string)=>{
-const parsedData=JSON.parse(data) as {action:string,officeName:string,userName:string}
-const {action,officeName,userName}=parsedData
+const  parsedMsg=JSON.parse(data) as {action:string,channelName:string,userName:string,isMember?:boolean,isModerator?:boolean,msg:string,newUserName?:string}
+const {action,channelName,userName,msg,isMember,isModerator,newUserName}=parsedMsg
 
-const sendAll=()=>{
-const all=allOffices[officeName].map((x)=>x.userName)
-allOffices[officeName].forEach((x)=>{
+const sendJoin=()=>{
+if (!allchannels[channelName]){
+allchannels[channelName]=[]
+}
+//check if channel name already exists  or not 
+allchannels[channelName].push({userName,socket})
+allchannels[channelName].forEach((x)=>{
 if(x.socket.readyState===WebSocket.OPEN){
-x.socket.send(JSON.stringify({type:"JOIN", msg:`THIS MSG IS FOR ALL ${officeName}`,all}))
-console.log(`all:${all}`)
+x.socket.send(JSON.stringify({type:"JOIN",msg:`channel:${channelName}, you ${userName} !!! are joined to this cahnnel , ismember only ${isMember?'yes':'no'},isModerator also:${isModerator?"yes":'no'} `}))
 }
 })
 }
-const disjoin=()=>{
-const all=allOffices[officeName].map((x)=>x.userName)
-const update= all.filter((x)=>x!==userName)
-allOffices[officeName].forEach((x)=>{
+const sendType=()=>{
+if (!allchannels[channelName]){
+allchannels[channelName]=[]
+}
+allchannels[channelName].forEach((x)=>{
 if(x.socket.readyState===WebSocket.OPEN){
-x.socket.send(JSON.stringify({type:'DISJOIN',msg:`user :${userName} just leave the office ${officeName}`,all:update}))
-console.log (`all:${update},msg:${userName} leav the office `)
+x.socket.send(JSON.stringify({type:"TYPE",msg:`channel:${channelName}, you ${userName} typing..... `,}))
 }
 })
 }
+const sendMsg=()=>{
+if (!allchannels[channelName]){
+allchannels[channelName]=[]
+}
+allchannels[channelName].forEach((x)=>{
+if(x.socket.readyState===WebSocket.OPEN){
+x.socket.send(JSON.stringify({type:"MSG",msg:msg.toUpperCase(),}))
+}
+})
+}
+
+const sendMode=()=>{
+console.log('req came ')
+if (!allchannels[channelName]){
+allchannels[channelName]=[]
+}
+if(isModerator){
+console.log('is moderator true ')
+allchannels[channelName].forEach((x)=>{
+if(x.socket.readyState===WebSocket.OPEN){
+x.socket.send(JSON.stringify({type:"MODE",msg:`channel:${channelName}, this is channles's  ${newUserName} new moderator old guy is ${userName} is fucked`,}))
+}
+})
+}
+
+}
+
 
 if(action==='JOIN'){
-if(!allOffices[officeName]){
-allOffices[officeName]=[]
-//office created push it to prisma  sql db===queue
-queue.add('OFFICE',{officeName})
+sendJoin()
+//queue.add('saveChannel)
+queue.add('CHANNEL',{channelName})
+}else if(action==='TYPE'){
+sendType()
+}else if(action==='SENDMSG'){
+sendMsg()
+queue.add('SENDMSG',{channelName,userName,msg})
+//qeueu.add('save msg')
+}else if(action==='MODE'){
+sendMode()
+//queue.add('update/change moderator')
 }
-allOffices[officeName].push({userName,socket})
-//sedn msg to all socket in allOfices[officeName]===queue
-queue.add('USER',{officeName,userName})
-sendAll()
-//which  userName join which
-}else if(action==='DISJOIN'){
-disjoin()
-}
 
 
-
-
-//send msg to only that user
-if(socket.readyState===WebSocket.OPEN){
-socket.send(JSON.stringify({type:"JOIN2",msg:` this msg is only for ${userName} msg`}))
-}
 
 
 
 })
 
+//close 
 socket.on("close", () => {
-  for (const officeName in allOffices) {
+  for (const channelName in allchannels) {
     // Remove only the closed socket from that office
-    allOffices[officeName] = allOffices[officeName].filter(
+    allchannels[channelName] = allchannels[channelName].filter(
       (u) => u.socket !== socket
     );
 
     // If no users are left in that office, delete the office completely
-    if (allOffices[officeName].length === 0) {
-      delete allOffices[officeName];
+    if (allchannels[channelName].length === 0) {
+      delete allchannels[channelName]
     }
   }
 
   console.log("Socket deleted ✅");
-  console.log("Current allOffices:", allOffices);
+  console.log("Current allOffices:", );
 });
 
 
@@ -105,4 +129,9 @@ socket.on("close", () => {
 
 
 
-server.listen(8080,()=>console.log('webscket server started at port:8080'))
+
+
+
+
+
+server.listen(8080,()=>console.log('websocket server strated at port 8080'))

@@ -1,65 +1,67 @@
 'use client'
-import { useState } from "react";
-import { userStateStore } from "../../../useSocketStore";
-import axios from "axios";
-export default function User() {
-const{ws,setWs,isConnected,setIsConnected,response, 
-setResponse,setUserName,userName,officeName,setOfficeName,
-all,setAll
+import { ChangeEvent,  useRef,  useState } from "react"
+import { userStateStore } from "../../../useSocketStore"
+export default function UserOne() {
+const {ws,setWs,isConnected,setIsConnected, userName,setUserName, 
+channelName,setChannelName,response,setResponse
 }=userStateStore()
-const[status,setStatus]=useState<string>('')
-const[res,setRes]=useState<string>('')
+const[msg,setMsg]=useState<string>('')
+const[isMember,setIsMember]=useState<boolean>(false)
+const[isModerator,setIsModerator]=useState<boolean>(false)
+const newUserName= useRef('benthem')
+
 
 
 const join=()=>{
 const socket= new WebSocket('ws://localhost:8080/')
 
 socket.onopen=()=>{
-socket.send(JSON.stringify({action:"JOIN",userName,officeName}))
+socket.send(JSON.stringify({action:"JOIN",channelName,userName,isMember,isModerator}))
 setWs(socket)
 setIsConnected(true)
 }
 socket.onmessage=(event)=>{
-const parsedMsg=JSON.parse(event.data) 
+const  parsedMsg=JSON.parse(event.data)
 if(parsedMsg.type==='JOIN'){
 setResponse(parsedMsg.msg)
-setAll(parsedMsg.all)
-}else if(parsedMsg.type==='JOIN2'){
-setRes(parsedMsg.msg)
-}else if(parsedMsg.type==='DISJOIN'){
-setAll(parsedMsg.all)
-setRes(parsedMsg.msg)
+}else if(parsedMsg.type==='TYPE'){
+setResponse(parsedMsg.msg)
+}else if(parsedMsg.type==='MSG'){
+setResponse(parsedMsg.msg)
+}else if(parsedMsg.type==='MODE'){
+setResponse(parsedMsg.msg)
+}
 }
 
-}
-socket.onclose=()=>{
-setWs(null)
-setIsConnected(false)
-}
 
 
 }
 
 
-const disconnect=()=>{
+const sendType=()=>{
 if(!ws) return 
-if(ws&&ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:"DISJOIN",officeName,userName}))
+if(ws&& ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:"TYPE",channelName,userName}))
 }
-setIsConnected(false)
-setWs(null)
 }
 
-
-
-const getToken=async()=>{
-try{
-const response=await axios.post('/api/protected/getToken',{userName},{headers:{'Content-Type':"application/json"}})
-if(response.status===201){
-setStatus(response.data)
+const handleInputChange=(e:ChangeEvent<HTMLInputElement>)=>{
+e.preventDefault()
+setMsg(e.target.value)
+sendType()
 }
-}catch{
-setStatus('try catch  while getiing  token ')
+
+const sendMsg=()=>{
+if(!ws) return 
+if(ws&& ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:"SENDMSG",channelName,userName,isMember,isModerator,msg}))
+}
+}
+
+const sendMode=()=>{
+if(!ws) return 
+if(ws&& ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:"MODE",channelName,userName,isMember,isModerator,msg,newUserName:newUserName.current}))
 }
 }
 
@@ -69,34 +71,37 @@ return (<div>
 
 <input
 type="text"
-placeholder="enter offfice "
-value={officeName}
-onChange={(e)=>setOfficeName(e.target.value)}
+placeholder="enter channel name  "
+value={channelName}
+onChange={(e)=>setChannelName(e.target.value)}
 />
+
 <input
 type="text"
-placeholder="enter userName"
+placeholder="enter your userName "
 value={userName}
 onChange={(e)=>setUserName(e.target.value)}
 />
-<button onClick={getToken}>get Token </button>
+<button onClick={join}>join ws </button>
+<button onClick={()=>setIsMember(true)}>{isMember?'you are member':'not member'}</button>
+<button onClick={()=>setIsModerator(true)} >{isModerator?'you are moderator':'not moderator'}</button>
+<p>{isConnected?'connecetd':'disconnected '}</p>
 
-<button  onClick={join}>join ws </button>
-<button className="bg-red-800" onClick={disconnect}  >disconnect </button>
+<input
+type="text"
+placeholder="enter  your msg "
+value={msg}
+onChange={handleInputChange}
+/>
+<button onClick={sendMsg}>send msg</button>
+
+<p>resposne:{response}</p>
+
+<button onClick={sendMode}>change moderator</button>
 
 
-<p>{isConnected?"connected":"disconnectd"}</p>
-<p>single guy msg:{response}</p>
-<p>warning/token:{status}</p>
-<p>allMsg:{res}</p>
 
-<div>{
-all&& all.map((element,index)=>{
-return <div key={index}>
-<p>{element}</p>
-</div>
-})
-    }</div>
+
 
 
 </div>)

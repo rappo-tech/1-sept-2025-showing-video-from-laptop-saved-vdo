@@ -1,24 +1,35 @@
 generator client {
   provider = "prisma-client-js"
 }
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllOffice {
-  id           String        @id @default(uuid())
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  officeName   String
-  allEmployee  AllEmployee[] // ✅ One office → many employees
+model AllChannels{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+channelName String
+allJoinPeople AllJoinPeople[]
+allMsg  AllMsg[]
 }
-
-model AllEmployee {
-  id            String     @id @default(uuid())
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  officeId      String
-  allOffice     AllOffice  @relation(fields: [officeId], references: [id], onDelete: Cascade)
-  employeeName  String
+model AllJoinPeople{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+channelId String
+allChannel AllChannels @relation(fields:[channelId],references:[id],onDelete: Cascade)
+userName String
+isMember  Boolean @default(false)
+isModerator  Boolean @default(false)
+}
+model AllMsg{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+channelId String
+allChannel AllChannels @relation(fields:[channelId],references:[id],onDelete: Cascade)
+msg String
+userName String
+isMember Boolean @default(false)
+isModerator Boolean @default(false)
 }
