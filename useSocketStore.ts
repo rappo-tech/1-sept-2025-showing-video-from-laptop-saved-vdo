@@ -7,10 +7,12 @@ isConnected:boolean,
 setIsConnected:(isConnected:boolean)=>void, 
 response:string, 
 setResponse:(response:string)=>void,
-channelName:string, 
-setChannelName:(channelName:string)=>void, 
+money:number, 
+setMoney:(money:number)=>void
 userName:string, 
-setUserName:(userName:string)=>void
+setUserName:(userName:string)=>void, 
+status:string,
+setStatus:(status:string)=>void
 }
 
 export const userStateStore=create<storeType>((set)=>({
@@ -20,8 +22,10 @@ isConnected:false,
 setIsConnected:(isConnected:boolean)=>set({isConnected}), 
 response:'', 
 setResponse:(response:string)=>set({response}), 
-channelName:'', 
-setChannelName:(channelName:string)=>set({channelName}), 
+money:0,
+setMoney:(money:number|0)=>set({money}),
 userName:'', 
-setUserName:(userName:string)=>set({userName})
+setUserName:(userName:string)=>set({userName}), 
+status:'',
+setStatus:(status:string)=>set({status})
 }))

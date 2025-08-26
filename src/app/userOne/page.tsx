@@ -1,108 +1,80 @@
+//sendMsg to nextApi(userName and money)
+//join websocket 
 'use client'
-import { ChangeEvent,  useRef,  useState } from "react"
+import { FormEvent } from "react"
 import { userStateStore } from "../../../useSocketStore"
+import axios from "axios"
 export default function UserOne() {
-const {ws,setWs,isConnected,setIsConnected, userName,setUserName, 
-channelName,setChannelName,response,setResponse
+const {userName,setUserName,money,setMoney,
+setStatus,status, setWs,isConnected,setIsConnected,
+response,setResponse
 }=userStateStore()
-const[msg,setMsg]=useState<string>('')
-const[isMember,setIsMember]=useState<boolean>(false)
-const[isModerator,setIsModerator]=useState<boolean>(false)
-const newUserName= useRef('benthem')
 
-
-
+// send backend req to fetch "/websocket"
+const sendData=async()=>{
+const res=await axios.post('/api/protected/sendMsgs',{userName,money},{
+headers:{'Content-type':"application/json"},
+})
+if(res.status===201){ 
+setMoney(0)
+setStatus(res.data)
+}else{
+setStatus('error ')
+}
+}
 const join=()=>{
-const socket= new WebSocket('ws://localhost:8080/')
+const socket=new WebSocket('ws://localhost:8080/')
 
 socket.onopen=()=>{
-socket.send(JSON.stringify({action:"JOIN",channelName,userName,isMember,isModerator}))
+socket.send(JSON.stringify({action:'JOIN',userName,money}))
 setWs(socket)
 setIsConnected(true)
 }
+
 socket.onmessage=(event)=>{
-const  parsedMsg=JSON.parse(event.data)
-if(parsedMsg.type==='JOIN'){
-setResponse(parsedMsg.msg)
-}else if(parsedMsg.type==='TYPE'){
-setResponse(parsedMsg.msg)
-}else if(parsedMsg.type==='MSG'){
-setResponse(parsedMsg.msg)
-}else if(parsedMsg.type==='MODE'){
-setResponse(parsedMsg.msg)
+const parsedData=JSON.parse(event.data)
+if(parsedData.type==='JOIN'){
+setResponse(parsedData.msg)
+}else if(parsedData.type==='MSG'){
+setResponse(parsedData.msg)
 }
 }
 
 
-
 }
 
-
-const sendType=()=>{
-if(!ws) return 
-if(ws&& ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:"TYPE",channelName,userName}))
-}
-}
-
-const handleInputChange=(e:ChangeEvent<HTMLInputElement>)=>{
+const handleSubmit=(e:FormEvent<HTMLFormElement>)=>{
 e.preventDefault()
-setMsg(e.target.value)
-sendType()
+join()
+sendData()
 }
-
-const sendMsg=()=>{
-if(!ws) return 
-if(ws&& ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:"SENDMSG",channelName,userName,isMember,isModerator,msg}))
-}
-}
-
-const sendMode=()=>{
-if(!ws) return 
-if(ws&& ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:"MODE",channelName,userName,isMember,isModerator,msg,newUserName:newUserName.current}))
-}
-}
-
 
 
 return (<div>
 
-<input
-type="text"
-placeholder="enter channel name  "
-value={channelName}
-onChange={(e)=>setChannelName(e.target.value)}
-/>
+<form onSubmit={handleSubmit}>
+
 
 <input
 type="text"
-placeholder="enter your userName "
+placeholder="enter your userName"
 value={userName}
-onChange={(e)=>setUserName(e.target.value)}
+onChange={(e)=>setUserName(e.target.value)} 
 />
-<button onClick={join}>join ws </button>
-<button onClick={()=>setIsMember(true)}>{isMember?'you are member':'not member'}</button>
-<button onClick={()=>setIsModerator(true)} >{isModerator?'you are moderator':'not moderator'}</button>
-<p>{isConnected?'connecetd':'disconnected '}</p>
 
 <input
-type="text"
-placeholder="enter  your msg "
-value={msg}
-onChange={handleInputChange}
+type='number'
+placeholder="enter money "
+value={money}
+onChange={(e)=>setMoney(Number(e.target.value))} 
 />
-<button onClick={sendMsg}>send msg</button>
 
-<p>resposne:{response}</p>
+<button type="submit">send data</button>
+</form>
+<p>{isConnected?'connecetd':"disconnected"}</p>
 
-<button onClick={sendMode}>change moderator</button>
-
-
-
-
-
+<p>status: {status}</p>
+<p>warning :{response}</p>
 
 </div>)
 }
