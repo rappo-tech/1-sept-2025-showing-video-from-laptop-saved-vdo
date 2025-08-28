@@ -5,31 +5,35 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllChannels{
+model AllUsers{
 id String @id @default(uuid())
 createdAt DateTime @default(now())
-channelName String
-allJoinPeople AllJoinPeople[]
-allMsg  AllMsg[]
-}
-model AllJoinPeople{
-id String @id @default(uuid())
-createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt
-channelId String
-allChannel AllChannels @relation(fields:[channelId],references:[id],onDelete: Cascade)
 userName String
-isMember  Boolean @default(false)
-isModerator  Boolean @default(false)
+userHistory UserHistory[]
 }
-model AllMsg{
+model UserHistory{
 id String @id @default(uuid())
 createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt
-channelId String
-allChannel AllChannels @relation(fields:[channelId],references:[id],onDelete: Cascade)
-msg String
+updatedAt DateTime @updatedAt()
+userId String
+user AllUsers @relation(fields:[userId],references:[id],onDelete: Cascade)
+driverName String
 userName String
-isMember Boolean @default(false)
-isModerator Boolean @default(false)
+address String
+}
+model AllDriver{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+driverName String
+driverHistory DriverHistory[]
+}
+model DriverHistory{
+id String @id @default(uuid())
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt()
+driverId String
+driver AllDriver @relation(fields:[driverId],references:[id],onDelete: Cascade)
+driverName String
+userName String
+address String
 }

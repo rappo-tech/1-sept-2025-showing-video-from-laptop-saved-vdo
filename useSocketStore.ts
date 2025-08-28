@@ -12,7 +12,11 @@ setMoney:(money:number)=>void
 userName:string, 
 setUserName:(userName:string)=>void, 
 status:string,
-setStatus:(status:string)=>void
+setStatus:(status:string)=>void, 
+driverName:string, 
+setDriverName:(driverName:string)=>void,
+address:string,
+setAddress:(address:string)=>void
 }
 
 export const userStateStore=create<storeType>((set)=>({
@@ -27,5 +31,9 @@ setMoney:(money:number|0)=>set({money}),
 userName:'', 
 setUserName:(userName:string)=>set({userName}), 
 status:'',
-setStatus:(status:string)=>set({status})
+setStatus:(status:string)=>set({status}), 
+driverName:"", 
+setDriverName:(driverName:string)=>set({driverName}), 
+address:'', 
+setAddress:(address:string)=>set({address})
 }))

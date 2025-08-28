@@ -1,80 +1,148 @@
-//sendMsg to nextApi(userName and money)
-//join websocket 
 'use client'
-import { FormEvent } from "react"
+import {  useState } from "react"
 import { userStateStore } from "../../../useSocketStore"
-import axios from "axios"
-export default function UserOne() {
-const {userName,setUserName,money,setMoney,
-setStatus,status, setWs,isConnected,setIsConnected,
-response,setResponse
+export default  function UserOne() {
+const {address,setAddress,ws,setWs,isConnected,setIsConnected, 
+userName,setUserName,setStatus,status
 }=userStateStore()
+const[isDriver,setIsDriver]=useState<boolean>(false)
+const[isRider,setIsRider]=useState<boolean>(false)
+const[rider,setRider]=useState<string>('')
 
-// send backend req to fetch "/websocket"
-const sendData=async()=>{
-const res=await axios.post('/api/protected/sendMsgs',{userName,money},{
-headers:{'Content-type':"application/json"},
-})
-if(res.status===201){ 
-setMoney(0)
-setStatus(res.data)
-}else{
-setStatus('error ')
-}
-}
-const join=()=>{
+//join ws
+const joinws=()=>{
 const socket=new WebSocket('ws://localhost:8080/')
 
 socket.onopen=()=>{
-socket.send(JSON.stringify({action:'JOIN',userName,money}))
+socket.send(JSON.stringify({action:"JOIN",address,userName,isDriver,isRider}))
 setWs(socket)
 setIsConnected(true)
 }
 
 socket.onmessage=(event)=>{
-const parsedData=JSON.parse(event.data)
-if(parsedData.type==='JOIN'){
-setResponse(parsedData.msg)
-}else if(parsedData.type==='MSG'){
-setResponse(parsedData.msg)
+const parseddata=JSON.parse(event.data)
+if(parseddata.type==="JOIN"){
+setStatus(parseddata.msg)
+}else if(parseddata.type==='RIDERBOOK'){
+setStatus(parseddata.msg)
+setRider(parseddata.userName)
+}else if(parseddata.type==='DRIVERCONFIRM'){
+setStatus(parseddata.msg)
+}else if(parseddata.type==='AWAY200'){
+setStatus(parseddata.msg)
+}else if(parseddata.type==='AWAY100'){
+setStatus(parseddata.msg)
+}else if(parseddata.type==='ARRIVED'){
+setStatus(parseddata.msg)
+}
+
+
+
+}
+
+socket.onclose=()=>{
+setIsConnected(false)
+setWs(null)
+}
+
+}
+
+//rider-Ask-for-Driver-booking
+const  riderAsk=()=>{
+if(!ws)return 
+if(ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:"RIDERBOOK",userName,isRider:true,address}))
 }
 }
 
 
+//driver-confirm-for-rider-booking
+const driverConfirm=()=>{
+if(!ws)return 
+if(ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:'DRIVERCONFIRM',userName:rider, driverName:userName,isDriver:true,address}))
+}
 }
 
-const handleSubmit=(e:FormEvent<HTMLFormElement>)=>{
-e.preventDefault()
-join()
-sendData()
+
+//away 200
+const away200=()=>{
+if(!ws)return 
+if(ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:'AWAY200',userName:rider, driverName:userName,isDriver:true,address}))
 }
+}
+
+
+
+
+//away 100
+const away100=()=>{
+if(!ws)return 
+if(ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:'AWAY100',userName:rider, driverName:userName,isDriver:true,address}))
+}
+}
+
+
+//arrived
+const arrived=()=>{
+if(!ws)return 
+if(ws.readyState===WebSocket.OPEN){
+ws.send(JSON.stringify({action:'ARRIVED',userName:rider, driverName:userName,isDriver:true,address}))
+}
+}
+
+
+
+
 
 
 return (<div>
 
-<form onSubmit={handleSubmit}>
-
 
 <input
 type="text"
-placeholder="enter your userName"
+placeholder="eneter address "
+value={address}
+onChange={(e)=>setAddress(e.target.value)} 
+/>
+
+<input
+type="text"
+placeholder="eneter userName "
 value={userName}
 onChange={(e)=>setUserName(e.target.value)} 
 />
 
-<input
-type='number'
-placeholder="enter money "
-value={money}
-onChange={(e)=>setMoney(Number(e.target.value))} 
-/>
+<button  className="bg-green-400"    onClick={joinws}>join ws </button>
 
-<button type="submit">send data</button>
-</form>
-<p>{isConnected?'connecetd':"disconnected"}</p>
+<p className="bg-violet-600">{isConnected?'connected':"disconnnected"}</p>
 
-<p>status: {status}</p>
-<p>warning :{response}</p>
+<button className="bg-pink-700" onClick={()=>setIsRider(true)}>{isRider?'rider-true':'rider-false'}</button>
+<button className="bg-amber-700" onClick={()=>setIsDriver(true)}>{isDriver?"driver-true":"driver-false"}</button>
+
+<div className="bg-amber-500">{isRider &&
+<button onClick={riderAsk}>book ride </button>    
+    }</div>
+
+<div className="bg-green-300">{isDriver &&
+<div>
+<button className="bg-red-500" onClick={driverConfirm}>confirm driver </button>   
+<button  className="bg-yellow-600"   onClick={away200}>||away 200 </button>   
+<button  className="bg-green-600" onClick={away100}>away 100</button>   
+<button className="bg-teal-400" onClick={arrived}>arrived </button>   
+</div>
+
+
+
+    }</div>
+
+
+
+<p>warning:{status}</p>
+<p>rider:{rider}</p>
+
 
 </div>)
 }

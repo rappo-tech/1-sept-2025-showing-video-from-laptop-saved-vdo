@@ -1,22 +1,15 @@
 import prisma from "../lib/prisma";
 export  async function main() {
-await prisma.allAdmins.createMany({
+await prisma.allDriver.createMany({
 data:[
-{adminName:'admin11',productName:'prod13'}, 
-{adminName:'admin22',productName:'prod23'}, 
-{adminName:'admin32',productName:'prod3w'}, 
-{adminName:'admin42',productName:'prod44'}, 
-{adminName:'admin52',productName:'prod55'}, 
+{driverName:'admin11'},
+ {driverName:'driver two'},
+ {driverName:'driver mathew '},
+ {driverName:'driver roman'},
 ]
 })
 console.log('seed done for all admins')
-await prisma.allUsers.createMany({
-data:[
-{userName:"user1"}, 
-{userName:"user2"}, 
-{userName:"user3"}, 
-]
-})
+
 
 
 console.log ('seedng done  for  all users ')
@@ -31,3 +24,19 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+  /*
+  npx prisma db push --force-reset 
+  This deletes data AND creates tables from current schema.prisma
+or, 
+ Create a new schema for each app clone (e.g., Netflix).
+ Run npx prisma migrate reset to clear the database.
+ Run npx prisma migrate dev --name init to apply the new schema.
+ Run npx prisma generate to update the client.
+,Test locally with the direct URL (5432).
+ Deploy to Vercel with the transaction pooling URL (6432) in .env
+
+
+
+
+  */
