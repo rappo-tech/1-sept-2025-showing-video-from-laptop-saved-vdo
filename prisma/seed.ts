@@ -1,11 +1,13 @@
 import prisma from "../lib/prisma";
+
 export  async function main() {
-await prisma.allDriver.createMany({
+await  prisma.allInstaUser.createMany({
 data:[
-{driverName:'admin11'},
- {driverName:'driver two'},
- {driverName:'driver mathew '},
- {driverName:'driver roman'},
+{userName:'roy'},
+{userName:'benthem'},
+{userName:'peter'},
+{userName:'ross'},
+{userName:'marty'},
 ]
 })
 console.log('seed done for all admins')

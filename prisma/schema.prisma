@@ -1,39 +1,32 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model AllUsers{
-id String @id @default(uuid())
+model AllInstaUser{
+id String  @id @default(uuid())
 createdAt DateTime @default(now())
 userName String
-userHistory UserHistory[]
+allMsgs AllMsgs[]
+allPost AllPost[]
 }
-model UserHistory{
+model AllMsgs{
 id String @id @default(uuid())
 createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt()
+updatedAt DateTime @updatedAt
 userId String
-user AllUsers @relation(fields:[userId],references:[id],onDelete: Cascade)
-driverName String
-userName String
-address String
+user AllInstaUser @relation(fields:[userId],references:[id],onDelete: Cascade)
+msg String
+sender String
 }
-model AllDriver{
+model AllPost{
 id String @id @default(uuid())
-createdAt DateTime @default(now())
-driverName String
-driverHistory DriverHistory[]
-}
-model DriverHistory{
-id String @id @default(uuid())
-createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt()
-driverId String
-driver AllDriver @relation(fields:[driverId],references:[id],onDelete: Cascade)
-driverName String
-userName String
-address String
+createdAt  DateTime @default(now())
+updatedAt   DateTime @updatedAt
+userId String
+user AllInstaUser @relation(fields:[userId],references:[id],onDelete: Cascade)
+post String
 }

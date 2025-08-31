@@ -1,54 +1,33 @@
 /*
-AllUsers{
-userName,
-history:[driverName,address]
-}
-
-AllDrivers{
-driverName, 
-history:[userName,address]
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vdo---
+createUser.ts 
+getUser.ts 
+createPortfolio.ts
 
-1.open camera(getMediaDevices)
-2.show vdo+(s) 
-3.play,pause,progressBar,loop,mute,fullSCreen,half screen ,
-start recording(mediaRedorder) 
-save vdo on laptop ssd hard disk(chunk=[],<a>.download ) 
 
-<video
 
+#open camera(getMediaDevices)on camera/off camera 
+#start recording(mediaRedorder) 
+#save vdo on laptop ssd hard disk(chunk=[],<a>.download ) 
+
+#show vdo+(s) from  direct stream
+#show vdo from save path or urls 
+#play,pause,progressBar,loop,mute,fullSCreen,half screen 
+
+<video>
 quality
-soruce 
+src 
+ref 
 height 
 width 
 loop 
-inline(so it dont take entire web page just stick to the ht && wdth   )
-controls(play,pause,)
+inline(so it dont take entire web page just stick within div in-line   )
+controls(play,pause)
 duration line showing up --input range?????
+autoplay
 muted---audio
-
-/>
+<video/>
 
 
 

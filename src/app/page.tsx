@@ -7,7 +7,7 @@ const{data:session,status}=useSession()
 if(status==='loading'){
 return <p>checking info... </p>
 }
-
+//9973144117
 if(status==='unauthenticated'){
 return <button className="bg-green-400 hover:bg-amber-50"  
 onClick={()=>signIn('google')}
@@ -16,7 +16,7 @@ onClick={()=>signIn('google')}
 
   return (<div>
 
-<Link href={'/userOne'}>
+<Link href={'/cams2'}>
 <button className="bg-pink-900 hover:bg-amber-50">start stream </button>
 </Link>
 

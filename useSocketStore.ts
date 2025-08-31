@@ -1,39 +1,27 @@
 import {create} from 'zustand'
 
-type storeType={
-ws:null|WebSocket, 
-setWs:(ws:WebSocket|null)=>void, 
-isConnected:boolean,
-setIsConnected:(isConnected:boolean)=>void, 
-response:string, 
-setResponse:(response:string)=>void,
-money:number, 
-setMoney:(money:number)=>void
-userName:string, 
-setUserName:(userName:string)=>void, 
-status:string,
-setStatus:(status:string)=>void, 
-driverName:string, 
-setDriverName:(driverName:string)=>void,
-address:string,
-setAddress:(address:string)=>void
+interface all{
+ userName:string
 }
 
-export const userStateStore=create<storeType>((set)=>({
-ws:null, 
-setWs:(ws:WebSocket|null)=>set({ws}), 
-isConnected:false,
-setIsConnected:(isConnected:boolean)=>set({isConnected}), 
-response:'', 
-setResponse:(response:string)=>set({response}), 
-money:0,
-setMoney:(money:number|0)=>set({money}),
-userName:'', 
-setUserName:(userName:string)=>set({userName}), 
-status:'',
-setStatus:(status:string)=>set({status}), 
-driverName:"", 
-setDriverName:(driverName:string)=>set({driverName}), 
-address:'', 
-setAddress:(address:string)=>set({address})
+type store={
+stockName:string,
+setStockName:(stockName:string)=>void,  
+quantity:number, 
+setQuantity:(quantity:number)=>void, 
+buyPrice:number,
+setBuyPrice:(buyPrice:number)=>void,
+all:all[], 
+setAll:(all:all[])=>void
+}
+
+export const store=create<store>((set)=>({
+stockName:'',
+setStockName:(stockName:string)=>set({stockName}),  
+quantity:0, 
+setQuantity:(quantity:number)=>set({quantity}), 
+buyPrice:0,
+setBuyPrice:(buyPrice:number)=>set({buyPrice}), 
+all:[], 
+setAll:(all:all[])=>set({all})
 }))

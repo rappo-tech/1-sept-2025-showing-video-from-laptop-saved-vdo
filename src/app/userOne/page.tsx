@@ -1,95 +1,74 @@
 'use client'
-import {  useState } from "react"
-import { userStateStore } from "../../../useSocketStore"
-export default  function UserOne() {
-const {address,setAddress,ws,setWs,isConnected,setIsConnected, 
-userName,setUserName,setStatus,status
-}=userStateStore()
-const[isDriver,setIsDriver]=useState<boolean>(false)
-const[isRider,setIsRider]=useState<boolean>(false)
-const[rider,setRider]=useState<string>('')
+import { useState } from "react"
+import { store } from "../../../useSocketStore"
+import axios from "axios"
 
-//join ws
-const joinws=()=>{
-const socket=new WebSocket('ws://localhost:8080/')
 
-socket.onopen=()=>{
-socket.send(JSON.stringify({action:"JOIN",address,userName,isDriver,isRider}))
-setWs(socket)
-setIsConnected(true)
+export default function UserOne() {
+    const {
+        all, setAll
+    } = store()
+    
+    const [status, setStatus] = useState<string>('')
+    const[msg,setMsg]=useState<string>('')
+    const[sender,setSender]=useState<string>('')
+    const[post,setPost]=useState<string>('')
+    const[active,setActive]=useState<string>('')
+    
+
+    // getAll - fixed endpoint path
+    const getAll = async () => {
+        try {
+            const response = await axios.get('/api/protected/getUser')
+            if (response.status === 200) { // Changed from 201 to 200 for GET requests
+                setAll(response.data)
+                setStatus('Data loaded successfully')
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            setStatus('Error loading data')
+        }
+    }
+    
+    // createPortfolio - fixed typo and error handling
+    const createPortfolio = async () => {
+        try {
+            const response = await axios.post('/api/protected/createPortfolio', {
+                userName:active,
+              sender,msg
+            }, {
+                headers: { "Content-Type": "application/json" }
+            })
+            
+            if (response.status === 201) {
+                setStatus(`Portfolio created: ${response.data.id}`)
+            }
+        } catch (error) {
+            console.error('Error creating portfolio:', error)
+            setStatus('Error creating portfolio')
+        }
+    }
+    
+const createPost=async()=>{
+try{
+const response=await axios.post('/api/protected/createPost',{userName:active,post},{headers:{'Content-Type':"application/json"}})
+if(response.status===201){
+setStatus(response.data.id)
 }
-
-socket.onmessage=(event)=>{
-const parseddata=JSON.parse(event.data)
-if(parseddata.type==="JOIN"){
-setStatus(parseddata.msg)
-}else if(parseddata.type==='RIDERBOOK'){
-setStatus(parseddata.msg)
-setRider(parseddata.userName)
-}else if(parseddata.type==='DRIVERCONFIRM'){
-setStatus(parseddata.msg)
-}else if(parseddata.type==='AWAY200'){
-setStatus(parseddata.msg)
-}else if(parseddata.type==='AWAY100'){
-setStatus(parseddata.msg)
-}else if(parseddata.type==='ARRIVED'){
-setStatus(parseddata.msg)
-}
-
-
-
-}
-
-socket.onclose=()=>{
-setIsConnected(false)
-setWs(null)
-}
-
-}
-
-//rider-Ask-for-Driver-booking
-const  riderAsk=()=>{
-if(!ws)return 
-if(ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:"RIDERBOOK",userName,isRider:true,address}))
-}
-}
-
-
-//driver-confirm-for-rider-booking
-const driverConfirm=()=>{
-if(!ws)return 
-if(ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:'DRIVERCONFIRM',userName:rider, driverName:userName,isDriver:true,address}))
+}catch{
+setStatus('try catch err frontnd ')
 }
 }
 
-
-//away 200
-const away200=()=>{
-if(!ws)return 
-if(ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:'AWAY200',userName:rider, driverName:userName,isDriver:true,address}))
+const delteall=async()=>{
+try{
+const response=await axios.delete("/api/protected/deletex") 
+if(response.status===201){
+setStatus(response.data)
+getAll()
 }
-}
-
-
-
-
-//away 100
-const away100=()=>{
-if(!ws)return 
-if(ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:'AWAY100',userName:rider, driverName:userName,isDriver:true,address}))
-}
-}
-
-
-//arrived
-const arrived=()=>{
-if(!ws)return 
-if(ws.readyState===WebSocket.OPEN){
-ws.send(JSON.stringify({action:'ARRIVED',userName:rider, driverName:userName,isDriver:true,address}))
+}catch{
+setStatus('try catch error ')
 }
 }
 
@@ -97,52 +76,62 @@ ws.send(JSON.stringify({action:'ARRIVED',userName:rider, driverName:userName,isD
 
 
 
+    return (
+        <div className="p-4 space-y-4">
+<p>active user:{active}</p>
+            <button 
+                onClick={getAll}
+                className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+            >
+                Get All Users
+            </button>
+            
+            <div className="space-y-2">
+                {all.map((element, index) => {
+                    return (
+                        <div key={index} className="border p-2 rounded">
+                            <p>User: {element.userName}</p>
+                            <button 
+                                onClick={() => setActive(element.userName)}
+                                className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600"
+                            >
+                                Create Portfolio
+                            </button>
+                        </div>
+                    )
+                })}
+            </div>
+            
+            <div className="space-y-2">
+                <input
+                    type="text"
+                    placeholder="Enter sedner name "
+                    value={sender}
+                    onChange={(e) => setSender(e.target.value)}
+                    className="border p-2 rounded w-full"
+                />
+                <input
+                    type='text'
+                    placeholder="msg"
+                    value={msg}
+                    onChange={(e) => setMsg(e.target.value)}
+                    className="border p-2 rounded w-full"
+                />
+<button onClick={createPortfolio}> create msg </button>
 
-return (<div>
-
-
-<input
-type="text"
-placeholder="eneter address "
-value={address}
-onChange={(e)=>setAddress(e.target.value)} 
-/>
-
-<input
-type="text"
-placeholder="eneter userName "
-value={userName}
-onChange={(e)=>setUserName(e.target.value)} 
-/>
-
-<button  className="bg-green-400"    onClick={joinws}>join ws </button>
-
-<p className="bg-violet-600">{isConnected?'connected':"disconnnected"}</p>
-
-<button className="bg-pink-700" onClick={()=>setIsRider(true)}>{isRider?'rider-true':'rider-false'}</button>
-<button className="bg-amber-700" onClick={()=>setIsDriver(true)}>{isDriver?"driver-true":"driver-false"}</button>
-
-<div className="bg-amber-500">{isRider &&
-<button onClick={riderAsk}>book ride </button>    
-    }</div>
-
-<div className="bg-green-300">{isDriver &&
-<div>
-<button className="bg-red-500" onClick={driverConfirm}>confirm driver </button>   
-<button  className="bg-yellow-600"   onClick={away200}>||away 200 </button>   
-<button  className="bg-green-600" onClick={away100}>away 100</button>   
-<button className="bg-teal-400" onClick={arrived}>arrived </button>   
-</div>
-
-
-
-    }</div>
-
-
-
-<p>warning:{status}</p>
-<p>rider:{rider}</p>
-
-
-</div>)
+                  <input
+                    type='text'
+                    placeholder="post"
+                    value={post}
+                    onChange={(e) => setPost(e.target.value)}
+                    className="border p-2 rounded w-full"
+                />
+                
+<button onClick={createPost}>create post </button>
+            </div>
+            
+            <p className="text-sm">Status: {status}</p>
+            <button onClick={delteall} className="bg-red-500  ml-20">delete</button>
+        </div>
+    )
 }
