@@ -16,7 +16,7 @@ onClick={()=>signIn('google')}
 
   return (<div>
 
-<Link href={'/cams2'}>
+<Link href={'/vdo'}>
 <button className="bg-pink-900 hover:bg-amber-50">start stream </button>
 </Link>
 

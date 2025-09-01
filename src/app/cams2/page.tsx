@@ -1,50 +1,47 @@
 'use client'
-
-import { useRef, useState } from "react"
+import { useRef, useState } from "react";
 
 export default function Cams2() {
-const vdo=useRef<HTMLVideoElement|null>(null)
-const vdoStream=useRef<MediaStream|null>(null)
-const[isOn,setIsOn]=useState<boolean>(false)
+const vdoHolder=useRef<HTMLVideoElement|null>(null)
+const vdoStreaming=useRef<MediaStream|null>(null)    
+const[isStarted,setIsStarted]=useState<boolean>(false)
 
-//start vdo stream 
-const startVdo=async()=>{
-if(isOn) return
+//start
+const start=async()=>{
+if(isStarted) return 
 const getCamera=await navigator.mediaDevices.getUserMedia({video:true,audio:true})
-vdoStream.current=getCamera
+vdoStreaming.current=getCamera
 
-if(vdo.current){
-vdo.current.srcObject=getCamera
-await vdo.current.play()
+if(vdoHolder.current){
+vdoHolder.current.srcObject=getCamera
 }
-setIsOn(true)
-}
-
-//stop vdo 
-const stopVdo=async()=>{
-if(vdoStream.current){
-vdoStream.current.getTracks().forEach((track)=>track.stop())
-}
-vdoStream.current=null
-setIsOn(false)
+setIsStarted(true)
 }
 
+//stop
+const   stop=()=>{
+if(vdoStreaming.current){
+vdoStreaming.current.getTracks().forEach((track)=>track.stop())
+}
+vdoStreaming.current=null
+setIsStarted(false)
+}
 
 return (<div>
 
 <video
-ref={vdo}
-className='border rounded-3xl w-48 h-36'
+ref={vdoHolder}
 autoPlay
 muted
 playsInline
-/>
+className="w-48 h-36 rounded-3xl border-2"
+>
+</video>
 
-<button className="bg-green-600" onClick={startVdo}>strat </button>
+<button onClick={start} className="bg-green-500"  >start </button>
 
+<button onClick={stop} className="bg-red-600"> stop </button>
 
-<button className="bg-red-600" onClick={stopVdo}>stop  </button>
-<p>{isOn?'ON':"OFF"}</p>
 
 
 </div>)
